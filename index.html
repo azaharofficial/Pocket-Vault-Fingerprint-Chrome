@@ -730,6 +730,35 @@
       padding: 22px 24px 32px;
     }
 
+    .fav-segment-group {
+      margin-bottom: 22px;
+    }
+
+    .fav-segment-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .fav-segment-label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .fav-segment-count {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-left: auto;
+    }
+
     .segment-page-header {
       display: flex;
       align-items: center;
@@ -3948,6 +3977,30 @@
                 <span id="checkModified"></span>
               </button>
 
+              <div id="cardSortSection" class="hidden">
+                <button type="button" id="sortOptAnnualFee" class="filter-option-btn" onclick="setSortMode('annualFee')">
+                  <div>
+                    <span>By Annual Fee</span>
+                    <span class="filter-option-sub">Free → Lowest to highest</span>
+                  </div>
+                  <span id="checkAnnualFee"></span>
+                </button>
+                <button type="button" id="sortOptLounge" class="filter-option-btn" onclick="setSortMode('lounge')">
+                  <div>
+                    <span>By Airport Lounge Access</span>
+                    <span class="filter-option-sub">Most lounge visits first</span>
+                  </div>
+                  <span id="checkLounge"></span>
+                </button>
+                <button type="button" id="sortOptNetwork" class="filter-option-btn" onclick="setSortMode('network')">
+                  <div>
+                    <span>By Card Network</span>
+                    <span class="filter-option-sub">Visa, Mastercard, RuPay...</span>
+                  </div>
+                  <span id="checkNetwork"></span>
+                </button>
+              </div>
+
               <div id="cardKindFilterSection" class="hidden">
                 <div class="filter-popover-section">Card Category</div>
                 <button type="button" id="cardKindOptAll" class="filter-option-btn active" onclick="setCardKindFilter('all')">
@@ -6163,7 +6216,12 @@
     }
 
     function getSortModeForPage(pageKey) {
-      return pageSortModes[pageKey] === 'name' ? 'name' : 'modified';
+      const saved = pageSortModes[pageKey];
+      if (isCardSegment(pageKey)) {
+        if (['name', 'annualFee', 'lounge', 'network'].includes(saved)) return saved;
+        return 'name';
+      }
+      return saved === 'name' ? 'name' : 'modified';
     }
 
     function updateAutoLockSetting() {
@@ -6245,11 +6303,47 @@
       };
     }
 
+    function getCardAnnualFeeNumeric(item) {
+      if ((item.cardFeeType || 'Free') !== 'Annual') return 0;
+      const cleaned = stripRupeeAmount(item.cardAnnualCharge || '').replace(/,/g, '');
+      const num = parseFloat(cleaned);
+      return Number.isFinite(num) ? num : Number.MAX_SAFE_INTEGER;
+    }
+
+    function getCardLoungeNumeric(item) {
+      const raw = (item.cardLoungeQuarter !== undefined && item.cardLoungeQuarter !== null)
+        ? String(item.cardLoungeQuarter).trim()
+        : '';
+      if (raw === '') return -1;
+      const num = parseInt(raw, 10);
+      return Number.isFinite(num) ? num : -1;
+    }
+
     function sortItems(items, pageKey) {
       const mode = getSortModeForPage(pageKey);
       const copy = [...items];
       if (mode === 'name') {
         copy.sort((a, b) => (a.title || '').localeCompare(b.title || '', undefined, { sensitivity: 'base' }));
+      } else if (mode === 'annualFee') {
+        copy.sort((a, b) => {
+          const diff = getCardAnnualFeeNumeric(a) - getCardAnnualFeeNumeric(b);
+          if (diff !== 0) return diff;
+          return (a.title || '').localeCompare(b.title || '', undefined, { sensitivity: 'base' });
+        });
+      } else if (mode === 'lounge') {
+        copy.sort((a, b) => {
+          const diff = getCardLoungeNumeric(b) - getCardLoungeNumeric(a);
+          if (diff !== 0) return diff;
+          return (a.title || '').localeCompare(b.title || '', undefined, { sensitivity: 'base' });
+        });
+      } else if (mode === 'network') {
+        copy.sort((a, b) => {
+          const netA = (a.cardNetwork || 'zzz').toLowerCase();
+          const netB = (b.cardNetwork || 'zzz').toLowerCase();
+          const diff = netA.localeCompare(netB);
+          if (diff !== 0) return diff;
+          return (a.title || '').localeCompare(b.title || '', undefined, { sensitivity: 'base' });
+        });
       } else {
         copy.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
       }
@@ -6263,14 +6357,25 @@
       document.getElementById('filterPopoverContext').textContent = `${base.label} (${countLabel})`;
 
       const activeMode = getSortModeForPage(getCurrentPageKey());
-      const isName = activeMode === 'name';
-      document.getElementById('sortOptName').classList.toggle('active', isName);
-      document.getElementById('sortOptModified').classList.toggle('active', !isName);
-      document.getElementById('checkName').textContent = isName ? '✓' : '';
-      document.getElementById('checkModified').textContent = !isName ? '✓' : '';
+      const isCardSeg = !!base.isCardSeg;
+
+      document.getElementById('sortOptModified').classList.toggle('hidden', isCardSeg);
+      document.getElementById('cardSortSection').classList.toggle('hidden', !isCardSeg);
+
+      document.getElementById('sortOptName').classList.toggle('active', activeMode === 'name');
+      document.getElementById('sortOptModified').classList.toggle('active', activeMode === 'modified');
+      document.getElementById('sortOptAnnualFee').classList.toggle('active', activeMode === 'annualFee');
+      document.getElementById('sortOptLounge').classList.toggle('active', activeMode === 'lounge');
+      document.getElementById('sortOptNetwork').classList.toggle('active', activeMode === 'network');
+
+      document.getElementById('checkName').textContent = activeMode === 'name' ? '✓' : '';
+      document.getElementById('checkModified').textContent = activeMode === 'modified' ? '✓' : '';
+      document.getElementById('checkAnnualFee').textContent = activeMode === 'annualFee' ? '✓' : '';
+      document.getElementById('checkLounge').textContent = activeMode === 'lounge' ? '✓' : '';
+      document.getElementById('checkNetwork').textContent = activeMode === 'network' ? '✓' : '';
 
       const cardSection = document.getElementById('cardKindFilterSection');
-      cardSection.classList.toggle('hidden', !base.isCardSeg);
+      cardSection.classList.toggle('hidden', !isCardSeg);
       if (base.isCardSeg) {
         document.getElementById('cardKindOptAll').classList.toggle('active', cardKindFilter === 'all');
         document.getElementById('cardKindOptCredit').classList.toggle('active', cardKindFilter === 'Credit Card');
@@ -6311,7 +6416,12 @@
     }
 
     function setSortMode(mode) {
-      pageSortModes[getCurrentPageKey()] = mode === 'name' ? 'name' : 'modified';
+      const pageKey = getCurrentPageKey();
+      const allowed = isCardSegment(pageKey)
+        ? ['name', 'annualFee', 'lounge', 'network']
+        : ['name', 'modified'];
+      const chosen = allowed.includes(mode) ? mode : allowed[0];
+      pageSortModes[pageKey] = chosen;
       saveSettings();
       updateFilterContextUI();
       if (isFavoritesMode) {
@@ -6321,8 +6431,15 @@
         goToSegment(currentSegmentIndex, false);
       }
       closeFilterPopover();
+      const labels = {
+        name: 'by Name',
+        modified: 'by Modifications',
+        annualFee: 'by Annual Fee',
+        lounge: 'by Airport Lounge Access',
+        network: 'by Card Network'
+      };
       const base = getCurrentPageBaseData(document.getElementById('searchInput').value.trim().toLowerCase());
-      showToast(`Filtered ${base.label} ${mode === 'name' ? 'by Name' : 'by Modifications'}`);
+      showToast(`Filtered ${base.label} ${labels[chosen] || ''}`);
     }
 
     document.addEventListener('click', (e) => {
@@ -7098,35 +7215,35 @@
     function renderFavoritesPage() {
       const query = document.getElementById('searchInput').value.trim().toLowerCase();
       const wrap = document.getElementById('favoritesPageWrap');
-      const sortLabel = getSortModeForPage('favorites') === 'name' ? 'By Name' : 'By Modifications';
-      const items = sortItems(vaultItems.filter(i => i.favorite && matchesSearchQuery(i, query)), 'favorites');
+      const allFavs = vaultItems.filter(i => i.favorite && matchesSearchQuery(i, query));
 
-      const cardsHtml = items.length === 0
-        ? `
-          <div class="empty-state" style="grid-column: 1 / -1;">
+      if (allFavs.length === 0) {
+        wrap.innerHTML = `
+          <div class="empty-state">
             <p style="font-size: 1.05rem; font-weight: 600; color: var(--text-primary); margin-bottom: 6px;">No favorite items yet</p>
             <p style="margin-bottom: 16px;">Tap the ☆ star on any vault card to pin it to Favorites.</p>
             <button class="btn btn-secondary" onclick="toggleFavoritesMode()">Back to Segments</button>
           </div>
-        `
-        : items.map(buildVaultCardHtml).join('');
+        `;
+        return;
+      }
 
-      wrap.innerHTML = `
-        <div class="segment-page-header" style="border-color: rgba(245, 158, 11, 0.4);">
-          <div class="segment-page-title-wrap">
-            <div class="segment-page-icon" style="background: var(--warning-soft); border-color: rgba(245, 158, 11, 0.45);">⭐</div>
-            <div>
-              <h1 class="view-title" style="font-size: 1.25rem;">
-                Favorites
-                <span class="sort-pill">⇅ ${sortLabel}</span>
-              </h1>
-              <p class="view-subtitle">${items.length} pinned ${items.length === 1 ? 'item' : 'items'} across your vault</p>
+      const groupsHtml = vaultSegments.map(seg => {
+        const segFavs = sortItems(allFavs.filter(i => i.category === seg.id), 'favorites');
+        if (segFavs.length === 0) return '';
+        return `
+          <div class="fav-segment-group">
+            <div class="fav-segment-label">
+              <span>${escapeHtml(seg.icon)}</span>
+              <span>${escapeHtml(seg.name)}</span>
+              <span class="fav-segment-count">${segFavs.length}</span>
             </div>
+            <div class="vault-grid">${segFavs.map(buildVaultCardHtml).join('')}</div>
           </div>
-          <button class="btn btn-secondary btn-sm" onclick="toggleFavoritesMode()">✕ Back to Segments</button>
-        </div>
-        <div class="vault-grid">${cardsHtml}</div>
-      `;
+        `;
+      }).join('');
+
+      wrap.innerHTML = groupsHtml;
     }
 
     // --- Segment Customization Modal ---
