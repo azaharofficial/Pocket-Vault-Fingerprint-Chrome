@@ -4060,7 +4060,8 @@
 
                 <div class="vault-backup-actions">
                   <button type="button" class="btn btn-primary" onclick="exportEncryptedVault()">⬇ Export Encrypted JSON</button>
-                  <button type="button" class="btn btn-secondary" onclick="document.getElementById('importFileInput').click()">⬆ Import Backup JSON</button>
+                  <button type="button" class="btn btn-secondary" onclick="triggerImportBackupFile()">⬆ Import Backup JSON</button>
+                  <button type="button" class="btn btn-secondary" onclick="linkExistingLocalBackupFile()">🔗 Link Existing JSON</button>
                   <button type="button" class="btn btn-secondary" onclick="syncToLocalFileOffline()">
                     <svg class="transparent-sync-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
@@ -9232,7 +9233,112 @@
     let gdriveScriptLoaded = false;
     let gdriveSyncState = 'idle'; // 'idle' | 'syncing' | 'error'
     let localBackupFileHandle = null;
+    let localBackupDirHandle = null;
     let autoSyncDebounceTimer = null;
+
+    // --- Persistent Local File / Directory Handle Storage (IndexedDB) ---
+    const HANDLE_DB_NAME = 'pocket_vault_file_handles_v1';
+    const HANDLE_STORE_NAME = 'handles';
+    const HANDLE_KEY_FILE = 'localBackupFileHandle';
+    const HANDLE_KEY_DIR = 'localBackupDirHandle';
+
+    function openHandleDb() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) {
+          reject(new Error('IndexedDB unavailable'));
+          return;
+        }
+        const req = indexedDB.open(HANDLE_DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(HANDLE_STORE_NAME)) {
+            db.createObjectStore(HANDLE_STORE_NAME);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error || new Error('Failed to open handle DB'));
+      });
+    }
+
+    async function savePersistedHandle(key, handle) {
+      if (!handle) return;
+      try {
+        const db = await openHandleDb();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(HANDLE_STORE_NAME, 'readwrite');
+          tx.objectStore(HANDLE_STORE_NAME).put(handle, key);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+        db.close();
+      } catch {}
+    }
+
+    async function loadPersistedHandle(key) {
+      try {
+        const db = await openHandleDb();
+        const val = await new Promise((resolve, reject) => {
+          const tx = db.transaction(HANDLE_STORE_NAME, 'readonly');
+          const req = tx.objectStore(HANDLE_STORE_NAME).get(key);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+        db.close();
+        return val;
+      } catch {
+        return null;
+      }
+    }
+
+    async function clearPersistedHandle(key) {
+      try {
+        const db = await openHandleDb();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(HANDLE_STORE_NAME, 'readwrite');
+          tx.objectStore(HANDLE_STORE_NAME).delete(key);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+        db.close();
+      } catch {}
+    }
+
+    async function ensureHandlePermission(handle, interactive = true) {
+      if (!handle) return false;
+      try {
+        if (typeof handle.queryPermission === 'function') {
+          const state = await handle.queryPermission({ mode: 'readwrite' });
+          if (state === 'granted') return true;
+        }
+        if (interactive && typeof handle.requestPermission === 'function') {
+          const state = await handle.requestPermission({ mode: 'readwrite' });
+          return state === 'granted';
+        }
+      } catch {
+        return false;
+      }
+      return false;
+    }
+
+    async function restorePersistedLocalHandles() {
+      if (window.pocketVaultDesktop) return;
+      try {
+        if (!localBackupFileHandle) {
+          const fh = await loadPersistedHandle(HANDLE_KEY_FILE);
+          if (fh && typeof fh.createWritable === 'function') {
+            localBackupFileHandle = fh;
+          }
+        }
+        if (!localBackupDirHandle) {
+          const dh = await loadPersistedHandle(HANDLE_KEY_DIR);
+          if (dh && typeof dh.getFileHandle === 'function') {
+            localBackupDirHandle = dh;
+          }
+        }
+        reconcileHourlySyncTimers();
+        refreshSyncStatusUi();
+      } catch {}
+    }
 
     function formatSyncTimestamp(ts) {
       if (!ts) return 'Never';
@@ -9291,7 +9397,12 @@
       if (discBtn) discBtn.classList.toggle('hidden', !isConnected);
       if (offLbl) offLbl.textContent = `Last offline backup: ${formatShortBackupTimestamp(lastOfflineBackupAt)}`;
       if (gdLbl) gdLbl.textContent = `Last Google Drive sync: ${formatShortBackupTimestamp(lastGDriveSyncAt)}`;
-      const linkedLabelName = (localBackupFileHandle && localBackupFileHandle.name) ? localBackupFileHandle.name : (offlineFolderPath || 'Pocket Vault');
+      let linkedLabelName = offlineFolderPath || 'Pocket Vault';
+      if (localBackupFileHandle && localBackupFileHandle.name) {
+        linkedLabelName = `${localBackupFileHandle.name} (saved)`;
+      } else if (localBackupDirHandle && localBackupDirHandle.name) {
+        linkedLabelName = `${localBackupDirHandle.name}/${GDRIVE_BACKUP_FILENAME}`;
+      }
       const localStatusText = `Linked: ${linkedLabelName}`;
       if (localLbl) {
         localLbl.textContent = localStatusText;
@@ -9393,6 +9504,35 @@
         }
         return;
       }
+      if (typeof window.showOpenFilePicker === 'function') {
+        try {
+          const [handle] = await window.showOpenFilePicker({
+            multiple: false,
+            types: [{
+              description: 'Pocket Vault Encrypted Backup',
+              accept: { 'application/json': ['.json'] }
+            }]
+          });
+          if (!handle) return;
+          const file = await handle.getFile();
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+          if (!parsed.salt || !parsed.iv || !parsed.ciphertext) {
+            throw new Error('Invalid format');
+          }
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+          localBackupFileHandle = handle;
+          await savePersistedHandle(HANDLE_KEY_FILE, handle);
+          initAuthScreen();
+          refreshSyncStatusUi();
+          showSyncedGreenStrip(`Linked ${handle.name || 'backup'} — unlock with master password`);
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+          showToast('Invalid Pocket Vault encrypted JSON file');
+          return;
+        }
+      }
       document.getElementById('authImportFileInput')?.click();
     }
 
@@ -9440,14 +9580,19 @@
       }
       if (typeof window.showDirectoryPicker === 'function') {
         try {
-          const dirHandle = await window.showDirectoryPicker();
+          const dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
           if (dirHandle && dirHandle.name) {
+            localBackupDirHandle = dirHandle;
+            await savePersistedHandle(HANDLE_KEY_DIR, dirHandle);
+            localBackupFileHandle = null;
+            await clearPersistedHandle(HANDLE_KEY_FILE);
             offlineFolderPath = dirHandle.name;
             const inp = document.getElementById('offlineFolderPathInput');
             if (inp) inp.value = offlineFolderPath;
             saveSettings();
+            reconcileHourlySyncTimers();
             refreshSyncStatusUi();
-            showToast(`Offline folder set to ${offlineFolderPath}`);
+            showToast(`Offline folder linked: ${offlineFolderPath}`);
             return;
           }
         } catch (err) {
@@ -9502,8 +9647,10 @@
       showToast('Encrypted offline backup downloaded');
     }
 
-    async function writeToLocalBackupHandle(raw) {
+    async function writeToLocalBackupHandle(raw, interactive = false) {
       if (!localBackupFileHandle) return false;
+      const allowed = await ensureHandlePermission(localBackupFileHandle, interactive);
+      if (!allowed) return false;
       const writable = await localBackupFileHandle.createWritable();
       await writable.write(raw);
       await writable.close();
@@ -9511,6 +9658,80 @@
       saveSettings();
       refreshSyncStatusUi();
       return true;
+    }
+
+    async function linkExistingLocalBackupFile() {
+      if (window.pocketVaultDesktop && typeof window.pocketVaultDesktop.pickBackupFile === 'function') {
+        await chooseOfflineFolder();
+        return;
+      }
+      if (typeof window.showOpenFilePicker !== 'function') {
+        showToast('Direct file linking requires Chrome / Edge. Use Export or Save & Sync Locally.');
+        return;
+      }
+      try {
+        const [handle] = await window.showOpenFilePicker({
+          multiple: false,
+          types: [{
+            description: 'Pocket Vault Encrypted Backup',
+            accept: { 'application/json': ['.json'] }
+          }]
+        });
+        if (!handle) return;
+        localBackupFileHandle = handle;
+        await savePersistedHandle(HANDLE_KEY_FILE, handle);
+        reconcileHourlySyncTimers();
+        refreshSyncStatusUi();
+
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const wrote = await writeToLocalBackupHandle(raw, true);
+          if (wrote) {
+            showSyncedGreenStrip(`Linked & overwrote ${handle.name}`);
+            return;
+          }
+        }
+        showToast(`Linked ${handle.name} — tap Save & Sync Locally to overwrite`);
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        showToast('Could not link selected JSON file');
+      }
+    }
+
+    async function triggerImportBackupFile() {
+      if (!window.pocketVaultDesktop && typeof window.showOpenFilePicker === 'function') {
+        try {
+          const [handle] = await window.showOpenFilePicker({
+            multiple: false,
+            types: [{
+              description: 'Pocket Vault Encrypted Backup',
+              accept: { 'application/json': ['.json'] }
+            }]
+          });
+          if (!handle) return;
+          const file = await handle.getFile();
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+          if (!parsed.salt || !parsed.iv || !parsed.ciphertext) {
+            throw new Error('Invalid format');
+          }
+          if (!confirm('Importing this backup will replace your current local vault and lock the app so you can unlock it with the backup master password. Continue?')) {
+            return;
+          }
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+          localBackupFileHandle = handle;
+          await savePersistedHandle(HANDLE_KEY_FILE, handle);
+          lockVault();
+          refreshSyncStatusUi();
+          showToast(`Imported & linked ${handle.name} — unlock with its master password`);
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+          showToast('Invalid Pocket Vault backup file');
+          return;
+        }
+      }
+      document.getElementById('importFileInput')?.click();
     }
 
     async function syncToLocalFileOffline() {
@@ -9536,31 +9757,89 @@
         }
         return;
       }
-      const targetName = offlineFolderPath || (localBackupFileHandle && localBackupFileHandle.name) || 'Pocket Vault';
-      if (typeof window.showSaveFilePicker === 'function') {
+
+      // Restore any persisted file or directory handle from IndexedDB
+      if (!localBackupFileHandle && !localBackupDirHandle) {
+        await restorePersistedLocalHandles();
+      }
+
+      // 1. Overwrite already-linked existing JSON file in place
+      if (localBackupFileHandle) {
         try {
-          if (!localBackupFileHandle) {
-            localBackupFileHandle = await window.showSaveFilePicker({
-              suggestedName: GDRIVE_BACKUP_FILENAME,
-              types: [{
-                description: 'Pocket Vault Encrypted Backup',
-                accept: { 'application/json': ['.json'] }
-              }]
-            });
+          const allowed = await ensureHandlePermission(localBackupFileHandle, true);
+          if (!allowed) {
+            showToast(`Allow write access to overwrite ${localBackupFileHandle.name}`);
+            return;
           }
-          await writeToLocalBackupHandle(raw);
+          await writeToLocalBackupHandle(raw, false);
           reconcileHourlySyncTimers();
           refreshSyncStatusUi();
-          showSyncedGreenStrip(`Synced locally to ${targetName}`);
+          showSyncedGreenStrip(`Overwrote ${localBackupFileHandle.name}`);
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+          if (err && (err.name === 'NotFoundError' || err.name === 'InvalidStateError')) {
+            localBackupFileHandle = null;
+            await clearPersistedHandle(HANDLE_KEY_FILE);
+            refreshSyncStatusUi();
+            showToast('Previously linked file was moved or deleted — please link or save again');
+          } else {
+            showToast((err && err.message) || 'Could not overwrite linked file');
+            return;
+          }
+        }
+      }
+
+      // 2. Or overwrite pocket-vault-encrypted-backup.json inside already-linked folder
+      if (localBackupDirHandle) {
+        try {
+          const allowed = await ensureHandlePermission(localBackupDirHandle, true);
+          if (!allowed) {
+            showToast(`Allow folder access to overwrite in ${localBackupDirHandle.name}`);
+            return;
+          }
+          const fh = await localBackupDirHandle.getFileHandle(GDRIVE_BACKUP_FILENAME, { create: true });
+          localBackupFileHandle = fh;
+          await savePersistedHandle(HANDLE_KEY_FILE, fh);
+          await writeToLocalBackupHandle(raw, false);
+          reconcileHourlySyncTimers();
+          refreshSyncStatusUi();
+          showSyncedGreenStrip(`Overwrote ${localBackupDirHandle.name}/${fh.name}`);
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+          localBackupDirHandle = null;
+          await clearPersistedHandle(HANDLE_KEY_DIR);
+          refreshSyncStatusUi();
+        }
+      }
+
+      // 3. First-time setup: create/save once and persist handle in IndexedDB so future clicks overwrite it
+      const targetName = offlineFolderPath || 'Pocket Vault';
+      if (typeof window.showSaveFilePicker === 'function') {
+        try {
+          localBackupFileHandle = await window.showSaveFilePicker({
+            suggestedName: GDRIVE_BACKUP_FILENAME,
+            types: [{
+              description: 'Pocket Vault Encrypted Backup',
+              accept: { 'application/json': ['.json'] }
+            }]
+          });
+          await savePersistedHandle(HANDLE_KEY_FILE, localBackupFileHandle);
+          await writeToLocalBackupHandle(raw, true);
+          reconcileHourlySyncTimers();
+          refreshSyncStatusUi();
+          showSyncedGreenStrip(`Linked & saved ${localBackupFileHandle.name}`);
           return;
         } catch (err) {
           if (err && err.name === 'AbortError') return;
         }
       }
-      lastOfflineBackupAt = Date.now();
-      saveSettings();
-      refreshSyncStatusUi();
-      showSyncedGreenStrip(`Synced locally to ${targetName}`);
+      if (typeof window.showOpenFilePicker === 'function') {
+        await linkExistingLocalBackupFile();
+        return;
+      }
+      exportEncryptedVault();
     }
 
     function loadGoogleIdentityScript() {
@@ -9909,13 +10188,31 @@
               }
             } catch {}
           } else {
-            if (localBackupFileHandle) {
-              try { await writeToLocalBackupHandle(raw); } catch {}
+            if (!localBackupFileHandle && !localBackupDirHandle) {
+              await restorePersistedLocalHandles();
             }
-            lastOfflineBackupAt = Date.now();
-            saveSettings();
-            refreshSyncStatusUi();
-            showSyncedGreenStrip(`Synced locally to ${targetName}`);
+            let wrote = false;
+            let syncedLabel = targetName;
+            if (localBackupFileHandle) {
+              try {
+                wrote = await writeToLocalBackupHandle(raw, false);
+                if (wrote) syncedLabel = localBackupFileHandle.name || targetName;
+              } catch {}
+            } else if (localBackupDirHandle) {
+              try {
+                const allowed = await ensureHandlePermission(localBackupDirHandle, false);
+                if (allowed) {
+                  const fh = await localBackupDirHandle.getFileHandle(GDRIVE_BACKUP_FILENAME, { create: true });
+                  localBackupFileHandle = fh;
+                  await savePersistedHandle(HANDLE_KEY_FILE, fh);
+                  wrote = await writeToLocalBackupHandle(raw, false);
+                  if (wrote) syncedLabel = `${localBackupDirHandle.name}/${fh.name}`;
+                }
+              } catch {}
+            }
+            if (wrote) {
+              showSyncedGreenStrip(`Auto-synced to ${syncedLabel}`);
+            }
           }
         }
         if (gdriveAutoSync && navigator.onLine !== false && gdriveAccessToken && Date.now() < gdriveTokenExpiry - 30000) {
@@ -10423,8 +10720,11 @@
     window.unlockWithBiometric = unlockWithBiometric;
 
     window.openBackupFromAuthScreen = openBackupFromAuthScreen;
+    window.linkExistingLocalBackupFile = linkExistingLocalBackupFile;
+    window.triggerImportBackupFile = triggerImportBackupFile;
     loadSettings();
     initAuthScreen();
+    restorePersistedLocalHandles();
     if (window.pocketVaultDesktop && typeof window.pocketVaultDesktop.getDefaultDir === 'function') {
       (async () => {
         if (!offlineFolderPath || offlineFolderPath === 'Pocket Vault') {
