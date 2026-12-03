@@ -1566,6 +1566,83 @@
       display: block;
     }
 
+    .card-bank-square-btn .bank-logo-live-img {
+      width: 51px;
+      height: 51px;
+      object-fit: contain;
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 3px;
+      display: block;
+    }
+
+    .bank-logo-live-img {
+      width: 32px;
+      height: 32px;
+      object-fit: contain;
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 2px;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .bank-logo-fallback-svg {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 0;
+    }
+
+    .bank-logo-refresh-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 9px;
+      background: rgba(59, 130, 246, 0.16);
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      color: #93c5fd;
+      font-size: 0.72rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .bank-logo-refresh-btn:hover:not(:disabled) {
+      background: rgba(59, 130, 246, 0.3);
+      border-color: rgba(147, 197, 253, 0.8);
+      color: #ffffff;
+    }
+
+    .bank-logo-refresh-btn:disabled {
+      opacity: 0.75;
+      cursor: wait;
+    }
+
+    html[data-theme="light"] .bank-logo-refresh-btn {
+      color: #1d4ed8;
+      background: rgba(37, 99, 235, 0.12);
+      border-color: rgba(37, 99, 235, 0.35);
+    }
+
+    .bank-logo-refresh-btn svg {
+      width: 13px;
+      height: 13px;
+      display: block;
+    }
+
+    .bank-logo-refresh-btn.spinning svg {
+      animation: pvSpin 0.85s linear infinite;
+    }
+
+    @keyframes pvSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
     .card-bank-square-btn:hover {
       border-color: rgba(147, 197, 253, 0.85);
       transform: translateY(-1px);
@@ -4258,7 +4335,11 @@
             <input type="hidden" id="cardBankLogoInput" value="" />
             <div class="bank-logo-bank-box">
               <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:7px;">
-                <span id="selectedBankLogoPreview" style="font-size:0.75rem; color:var(--text-secondary); display:inline-flex; align-items:center; gap:6px;">No bank logo selected</span>
+                <span id="selectedBankLogoPreview" style="font-size:0.75rem; color:var(--text-secondary); display:inline-flex; align-items:center; gap:6px; min-width:0;">No bank logo selected</span>
+                <button type="button" id="modalBankRefreshBtn" class="bank-logo-refresh-btn" onclick="refreshAllBankIconsFromWeb()" title="Update all bank icons from internet">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                  <span class="bank-refresh-label">Refresh</span>
+                </button>
               </div>
               <input type="text" id="bankLogoSearchInput" class="bank-logo-search" placeholder="Search Indian bank (SBI, HDFC, ICICI, Axis, PNB, BoB, AU...)" oninput="renderIndianBankLogoBank()" />
               <div id="indianBankLogoBankGrid" class="bank-logo-bank-grid"></div>
@@ -4688,7 +4769,11 @@
       <div id="quickBankSection" class="form-group" style="margin-bottom: 4px;">
         <label class="form-label">Indian Bank Logo</label>
         <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:7px;">
-          <span id="quickSelectedBankPreview" style="font-size:0.75rem; color:var(--text-secondary); display:inline-flex; align-items:center; gap:6px;">No bank logo selected</span>
+          <span id="quickSelectedBankPreview" style="font-size:0.75rem; color:var(--text-secondary); display:inline-flex; align-items:center; gap:6px; min-width:0;">No bank logo selected</span>
+          <button type="button" id="quickBankRefreshBtn" class="bank-logo-refresh-btn" onclick="refreshAllBankIconsFromWeb()" title="Update all bank icons from internet">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            <span class="bank-refresh-label">Refresh</span>
+          </button>
         </div>
         <input type="text" id="quickBankLogoSearch" class="bank-logo-search" placeholder="Search Indian bank (SBI, HDFC, ICICI, Axis, PNB...)" oninput="renderQuickBankLogoGrid()" />
         <div id="quickBankLogoGrid" class="bank-logo-bank-grid"></div>
@@ -4892,10 +4977,326 @@
       { id: 'fi-money', name: 'Fi Money', sector: 'Digital Bank', color: '#00b899', short: 'Fi Money', svg: '<svg width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="36" height="36" rx="8" fill="#00b899"/><text x="18" y="24" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-weight="900" font-size="16">fi</text></svg>' }
     ];
 
+    const INDIAN_BANK_DOMAINS = {
+      'sbi': 'sbi.co.in',
+      'pnb': 'pnbindia.in',
+      'bob': 'bankofbaroda.in',
+      'canara': 'canarabank.com',
+      'union': 'unionbankofindia.co.in',
+      'boi': 'bankofindia.co.in',
+      'indian-bank': 'indianbank.in',
+      'central-bank': 'centralbankofindia.co.in',
+      'iob': 'iob.in',
+      'uco': 'ucobank.com',
+      'bom': 'bankofmaharashtra.in',
+      'psb': 'punjabandsindbank.co.in',
+      'hdfc': 'hdfcbank.com',
+      'icici': 'icicibank.com',
+      'axis': 'axisbank.com',
+      'kotak': 'kotak.com',
+      'idfc': 'idfcfirstbank.com',
+      'indusind': 'indusind.com',
+      'yes': 'yesbank.in',
+      'rbl': 'rblbank.com',
+      'federal': 'federalbank.co.in',
+      'bandhan': 'bandhanbank.com',
+      'idbi': 'idbibank.in',
+      'kvb': 'kvb.co.in',
+      'sib': 'southindianbank.com',
+      'karnataka': 'karnatakabank.com',
+      'cub': 'cityunionbank.com',
+      'dcb': 'dcbbank.com',
+      'csb': 'csb.co.in',
+      'jkb': 'jkbank.com',
+      'tmb': 'tmb.in',
+      'dhanlaxmi': 'dhanbank.com',
+      'nainital': 'nainitalbank.co.in',
+      'au': 'aubank.in',
+      'equitas': 'equitasbank.com',
+      'ujjivan': 'ujjivansfb.in',
+      'jana': 'janabank.com',
+      'suryoday': 'suryodaybank.com',
+      'utkarsh': 'utkarsh.bank',
+      'esaf': 'esafbank.com',
+      'capital-sfb': 'capitalbank.co.in',
+      'shivalik': 'shivalikbank.com',
+      'unity-sfb': 'theunitybank.com',
+      'slice-sfb': 'sliceit.com',
+      'airtel-pb': 'airtel.in',
+      'ippb': 'ippbonline.com',
+      'fino-pb': 'finobank.com',
+      'jio-pb': 'jiopaymentsbank.com',
+      'nsdl-pb': 'nsdlbank.com',
+      'paytm-pb': 'paytmbank.com',
+      'hsbc': 'hsbc.co.in',
+      'scb': 'sc.com',
+      'citi': 'citibank.co.in',
+      'dbs': 'dbs.com',
+      'deutsche': 'deutschebank.co.in',
+      'barclays': 'barclays.in',
+      'amex-bank': 'americanexpress.com',
+      'sbm': 'sbmbank.co.in',
+      'bofa': 'bankofamerica.com',
+      'saraswat': 'saraswatbank.com',
+      'cosmos': 'cosmosbank.com',
+      'svc': 'svcbank.com',
+      'tjsb': 'tjsbbank.co.in',
+      'abhyudaya': 'abhyudayabank.co.in',
+      'bharat-coop': 'bharatbank.com',
+      'nkgsb': 'nkgsb-bank.com',
+      'sbi-card': 'sbicard.com',
+      'bobcard': 'bobcard.co.in',
+      'onecard': 'getonecard.app',
+      'scapia': 'scapia.cards',
+      'jupiter': 'jupiter.money',
+      'fi-money': 'fi.money'
+    };
+
+    const BANK_ICON_DB_NAME = 'pocket_vault_bank_icons_v1';
+    const BANK_ICON_STORE_NAME = 'icons';
+    let cachedOnlineBankIcons = {};
+    let isRefreshingBankIcons = false;
+
+    function openBankIconDb() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) {
+          reject(new Error('IndexedDB unavailable'));
+          return;
+        }
+        const req = indexedDB.open(BANK_ICON_DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(BANK_ICON_STORE_NAME)) {
+            db.createObjectStore(BANK_ICON_STORE_NAME);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error || new Error('Failed to open bank icon DB'));
+      });
+    }
+
+    async function saveBankIconsBatchToDb(entries) {
+      if (!entries || !entries.length) return;
+      try {
+        const db = await openBankIconDb();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(BANK_ICON_STORE_NAME, 'readwrite');
+          const store = tx.objectStore(BANK_ICON_STORE_NAME);
+          entries.forEach(([id, rec]) => store.put(rec, id));
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+        db.close();
+      } catch {}
+    }
+
+    async function restoreCachedBankIcons() {
+      try {
+        const db = await openBankIconDb();
+        const loaded = await new Promise((resolve, reject) => {
+          const out = {};
+          const tx = db.transaction(BANK_ICON_STORE_NAME, 'readonly');
+          const store = tx.objectStore(BANK_ICON_STORE_NAME);
+          const req = store.openCursor();
+          req.onsuccess = () => {
+            const cursor = req.result;
+            if (cursor) {
+              if (cursor.value && typeof cursor.value.src === 'string') {
+                out[cursor.key] = cursor.value.src;
+              }
+              cursor.continue();
+            } else {
+              resolve(out);
+            }
+          };
+          req.onerror = () => reject(req.error);
+        });
+        db.close();
+        cachedOnlineBankIcons = loaded || {};
+        if (Object.keys(cachedOnlineBankIcons).length > 0) {
+          renderIndianBankLogoBank();
+          syncSelectedBankLogoPreview();
+          renderQuickBankLogoGrid();
+          syncQuickIdentityPreview();
+          if (derivedKey) {
+            renderAll();
+            if (!isFavoritesMode) goToSegment(currentSegmentIndex, false);
+          }
+        }
+      } catch {}
+    }
+
     function getIndianBankById(bankId) {
       if (!bankId) return null;
       return INDIAN_BANKS_LOGO_BANK.find(b => b.id === bankId) || null;
     }
+
+    function getBankLogoMarkup(bankOrId, size = 32) {
+      const bank = typeof bankOrId === 'string' ? getIndianBankById(bankOrId) : bankOrId;
+      if (!bank) return '';
+      const liveSrc = cachedOnlineBankIcons[bank.id];
+      if (liveSrc) {
+        const safeSrc = escapeHtml(liveSrc);
+        return `<img src="${safeSrc}" alt="${escapeHtml(bank.short)}" class="bank-logo-live-img" style="width:${size}px;height:${size}px;" loading="lazy" decoding="async" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline-flex';" /><span class="bank-logo-fallback-svg" style="display:none;">${bank.svg}</span>`;
+      }
+      return bank.svg;
+    }
+
+    function loadImgToDataUrl(url, timeoutMs = 4500) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        let settled = false;
+        const done = (val) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          resolve(val);
+        };
+        const timer = setTimeout(() => done(null), timeoutMs);
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          try {
+            const w = img.naturalWidth || 0;
+            const h = img.naturalHeight || 0;
+            if (w < 24 || h < 24) { done(null); return; }
+            const canvas = document.createElement('canvas');
+            canvas.width = 128;
+            canvas.height = 128;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, 128, 128);
+            const scale = Math.min(112 / w, 112 / h);
+            const dw = Math.round(w * scale);
+            const dh = Math.round(h * scale);
+            ctx.drawImage(img, Math.round((128 - dw) / 2), Math.round((128 - dh) / 2), dw, dh);
+            const dataUrl = canvas.toDataURL('image/png');
+            done(dataUrl);
+          } catch {
+            done(null);
+          }
+        };
+        img.onerror = () => done(null);
+        img.src = url;
+      });
+    }
+
+    function verifyDirectImgUrl(url, timeoutMs = 4000) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        let settled = false;
+        const done = (val) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          resolve(val);
+        };
+        const timer = setTimeout(() => done(null), timeoutMs);
+        img.onload = () => {
+          const w = img.naturalWidth || 0;
+          const h = img.naturalHeight || 0;
+          done(w >= 24 && h >= 24 ? url : null);
+        };
+        img.onerror = () => done(null);
+        img.src = url;
+      });
+    }
+
+    async function fetchLatestBankIconForBank(bank, bustTs) {
+      const domain = INDIAN_BANK_DOMAINS[bank.id];
+      if (!domain) return null;
+
+      // 1. Try CORS-readable high-res logo sources so we can cache PNG data URL offline in IndexedDB
+      const corsCandidates = [
+        `https://logo.clearbit.com/${domain}?size=128&v=${bustTs}`,
+        `https://icon.horse/icon/${domain}?v=${bustTs}`,
+        `https://www.google.com/s2/favicons?domain=${domain}&sz=128&v=${bustTs}`
+      ];
+      for (const u of corsCandidates) {
+        const dataUrl = await loadImgToDataUrl(u, 4000);
+        if (dataUrl) return dataUrl;
+      }
+
+      // 2. Fallback: verify direct high-res favicon/logo URL (works even if CORS headers are absent)
+      const directCandidates = [
+        `https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://${domain}&size=128&v=${bustTs}`,
+        `https://www.google.com/s2/favicons?domain=${domain}&sz=128&v=${bustTs}`,
+        `https://icons.duckduckgo.com/ip3/${domain}.ico`
+      ];
+      for (const u of directCandidates) {
+        const verified = await verifyDirectImgUrl(u, 3800);
+        if (verified) return verified;
+      }
+      return null;
+    }
+
+    function setBankRefreshButtonsState(spinning, labelText) {
+      ['modalBankRefreshBtn', 'quickBankRefreshBtn'].forEach(id => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        btn.disabled = !!spinning;
+        btn.classList.toggle('spinning', !!spinning);
+        const lbl = btn.querySelector('.bank-refresh-label');
+        if (lbl) lbl.textContent = labelText || 'Refresh';
+      });
+    }
+
+    async function refreshAllBankIconsFromWeb() {
+      if (isRefreshingBankIcons) return;
+      if (navigator.onLine === false) {
+        showToast('You are offline — connect to the internet to refresh bank icons');
+        return;
+      }
+      isRefreshingBankIcons = true;
+      const total = INDIAN_BANKS_LOGO_BANK.length;
+      let doneCount = 0;
+      let updatedCount = 0;
+      const bustTs = Date.now();
+      const toPersist = [];
+
+      setBankRefreshButtonsState(true, `0/${total}`);
+      showToast('Updating bank icons from the internet...');
+
+      const BATCH_SIZE = 8;
+      try {
+        for (let i = 0; i < total; i += BATCH_SIZE) {
+          const slice = INDIAN_BANKS_LOGO_BANK.slice(i, i + BATCH_SIZE);
+          await Promise.all(slice.map(async (bank) => {
+            const src = await fetchLatestBankIconForBank(bank, bustTs);
+            doneCount += 1;
+            if (src) {
+              cachedOnlineBankIcons[bank.id] = src;
+              toPersist.push([bank.id, { src, updatedAt: bustTs }]);
+              updatedCount += 1;
+            }
+          }));
+          setBankRefreshButtonsState(true, `${doneCount}/${total}`);
+          renderIndianBankLogoBank();
+          syncSelectedBankLogoPreview();
+          renderQuickBankLogoGrid();
+          syncQuickIdentityPreview();
+        }
+
+        if (toPersist.length > 0) {
+          await saveBankIconsBatchToDb(toPersist);
+        }
+
+        if (derivedKey) {
+          renderAll();
+          if (!isFavoritesMode) goToSegment(currentSegmentIndex, false);
+        }
+
+        if (updatedCount > 0) {
+          showSyncedGreenStrip(`Updated ${updatedCount}/${total} bank icons`);
+        } else {
+          showToast('Could not fetch updated icons — check internet connection');
+        }
+      } finally {
+        isRefreshingBankIcons = false;
+        setBankRefreshButtonsState(false, 'Refresh');
+      }
+    }
+
+    window.refreshAllBankIconsFromWeb = refreshAllBankIconsFromWeb;
 
     function renderIndianBankLogoBank() {
       const grid = document.getElementById('indianBankLogoBankGrid');
@@ -4916,7 +5317,7 @@
 
       const itemsHtml = matches.map(b => `
         <button type="button" class="bank-logo-choice-btn ${b.id === current ? 'active' : ''}" onclick="selectCardBankLogo('${b.id}')" title="${escapeHtml(b.name)} (${escapeHtml(b.sector)})">
-          ${b.svg}
+          ${getBankLogoMarkup(b, 32)}
           <span>${escapeHtml(b.short)}</span>
         </button>
       `).join('');
@@ -4930,7 +5331,7 @@
       const bankId = document.getElementById('cardBankLogoInput')?.value || '';
       const bank = getIndianBankById(bankId);
       if (bank) {
-        preview.innerHTML = `${bank.svg} <strong style="color:var(--text-primary);">${escapeHtml(bank.name)}</strong>`;
+        preview.innerHTML = `${getBankLogoMarkup(bank, 28)} <strong style="color:var(--text-primary);">${escapeHtml(bank.name)}</strong>`;
       } else {
         preview.textContent = 'No bank logo selected';
       }
@@ -6483,7 +6884,7 @@
                 </button>
                 <div class="card-bank-square-wrap">
                   ${getIndianBankById(item.bankLogoId)
-                    ? `<button type="button" class="card-bank-square-btn" data-quick-id="${item.id}" data-quick-focus="bank" onpointerdown="event.stopPropagation()" onclick="event.preventDefault(); event.stopPropagation(); window.openQuickBankNetworkModal && window.openQuickBankNetworkModal('${item.id}', 'bank')" title="Change Bank Logo (${escapeHtml(getIndianBankById(item.bankLogoId).name)})">${getIndianBankById(item.bankLogoId).svg}</button>`
+                    ? `<button type="button" class="card-bank-square-btn" data-quick-id="${item.id}" data-quick-focus="bank" onpointerdown="event.stopPropagation()" onclick="event.preventDefault(); event.stopPropagation(); window.openQuickBankNetworkModal && window.openQuickBankNetworkModal('${item.id}', 'bank')" title="Change Bank Logo (${escapeHtml(getIndianBankById(item.bankLogoId).name)})">${getBankLogoMarkup(item.bankLogoId, 51)}</button>`
                     : `<button type="button" class="card-bank-square-empty" data-quick-id="${item.id}" data-quick-focus="bank" onpointerdown="event.stopPropagation()" onclick="event.preventDefault(); event.stopPropagation(); window.openQuickBankNetworkModal && window.openQuickBankNetworkModal('${item.id}', 'bank')" title="Select Bank Logo">🏦</button>`}
                 </div>
               </div>
@@ -8556,7 +8957,7 @@
       if (!prev) return;
       const bank = getIndianBankById(quickIdentityBankId);
       if (bank) {
-        prev.innerHTML = `${bank.svg} <strong style="color:var(--text-primary);">${escapeHtml(bank.name)}</strong>`;
+        prev.innerHTML = `${getBankLogoMarkup(bank, 28)} <strong style="color:var(--text-primary);">${escapeHtml(bank.name)}</strong>`;
       } else {
         prev.textContent = 'No bank logo selected';
       }
@@ -8602,7 +9003,7 @@
       ` : '';
       const htmlItems = matches.map(b => `
         <button type="button" class="bank-logo-choice-btn ${b.id === quickIdentityBankId ? 'active' : ''}" onclick="pickQuickIdentityBank('${b.id}')" title="${escapeHtml(b.name)}">
-          ${b.svg}
+          ${getBankLogoMarkup(b, 32)}
           <span>${escapeHtml(b.short)}</span>
         </button>
       `).join('');
@@ -10725,6 +11126,7 @@
     loadSettings();
     initAuthScreen();
     restorePersistedLocalHandles();
+    restoreCachedBankIcons();
     if (window.pocketVaultDesktop && typeof window.pocketVaultDesktop.getDefaultDir === 'function') {
       (async () => {
         if (!offlineFolderPath || offlineFolderPath === 'Pocket Vault') {

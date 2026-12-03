@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pocket-vault-pwa-v14';
+const CACHE_NAME = 'pocket-vault-pwa-v15';
 const ASSETS = [
   './',
   './index.html',
