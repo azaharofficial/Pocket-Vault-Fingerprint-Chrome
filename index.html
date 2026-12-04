@@ -305,6 +305,62 @@
       color: #93c5fd;
     }
 
+    .filter-parent-chevron {
+      font-size: 0.78rem;
+      opacity: 0.8;
+      transition: transform 0.18s ease;
+      display: inline-block;
+    }
+
+    .filter-option-btn.expanded .filter-parent-chevron {
+      transform: rotate(180deg);
+    }
+
+    .filter-sub-slab {
+      margin: 2px 0 6px 10px;
+      padding: 6px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.62);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    html[data-theme="light"] .filter-sub-slab {
+      background: rgba(241, 245, 249, 0.92);
+    }
+
+    .filter-sub-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      font-size: 0.81rem;
+      font-weight: 600;
+      text-align: left;
+    }
+
+    .filter-sub-btn:hover {
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-primary);
+    }
+
+    .filter-sub-btn.active {
+      background: var(--accent-soft);
+      border-color: rgba(96, 165, 250, 0.55);
+      color: #dbeafe;
+    }
+
+    html[data-theme="light"] .filter-sub-btn.active {
+      color: #1d4ed8;
+    }
+
     /* Auth Screen */
     .auth-wrapper {
       min-height: 100vh;
@@ -1596,22 +1652,26 @@
     }
 
     .card-bank-square-btn .bank-logo-live-img {
-      width: 51px;
-      height: 51px;
+      width: 52px;
+      height: 52px;
+      box-sizing: border-box;
       object-fit: contain;
+      object-position: center;
       background: #ffffff;
       border-radius: 10px;
-      padding: 3px;
+      padding: 5px;
       display: block;
     }
 
     .bank-logo-live-img {
-      width: 32px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
+      box-sizing: border-box;
       object-fit: contain;
+      object-position: center;
       background: #ffffff;
       border-radius: 8px;
-      padding: 2px;
+      padding: 4px;
       display: block;
       flex-shrink: 0;
     }
@@ -1787,13 +1847,45 @@
       filter: brightness(1.15);
     }
 
+    .bank-right-meta-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
     .bank-mid-dates {
       display: inline-flex;
       align-items: center;
-      justify-content: flex-end;
+      justify-content: flex-start;
       gap: 5px;
       flex-wrap: nowrap;
       flex-shrink: 0;
+    }
+
+    .bank-forex-line {
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: flex-start;
+      gap: 3px;
+      padding: 1px 4px;
+      border-radius: 5px;
+      border: 1px solid transparent;
+      background: transparent;
+      text-align: left;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.82);
+      touch-action: manipulation;
+    }
+
+    .bank-forex-line:hover,
+    .bank-forex-line:focus-visible {
+      border-color: rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.07);
+      outline: none;
     }
 
     .bank-date-chip {
@@ -2006,7 +2098,7 @@
 
     .bank-details-row {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 94px 80px;
+      grid-template-columns: minmax(0, 1fr) 72px 54px;
       gap: 7px;
       align-items: stretch;
     }
@@ -3978,13 +4070,42 @@
               </button>
 
               <div id="cardSortSection" class="hidden">
-                <button type="button" id="sortOptAnnualFee" class="filter-option-btn" onclick="setSortMode('annualFee')">
+                <button type="button" id="sortParentAnnualFee" class="filter-option-btn" onclick="toggleFilterSubSlab(event, 'annualFee')">
                   <div>
                     <span>By Annual Fee</span>
-                    <span class="filter-option-sub">Free → Lowest to highest</span>
+                    <span id="subLabelAnnualFee" class="filter-option-sub">Tap to choose order</span>
                   </div>
-                  <span id="checkAnnualFee"></span>
+                  <span class="filter-parent-chevron">▾</span>
                 </button>
+                <div id="subSlabAnnualFee" class="filter-sub-slab hidden">
+                  <button type="button" id="sortOptAnnualFee" class="filter-sub-btn" onclick="setSortMode('annualFee')">
+                    <span>Low → High (Free first)</span>
+                    <span id="checkAnnualFee"></span>
+                  </button>
+                  <button type="button" id="sortOptAnnualFeeDesc" class="filter-sub-btn" onclick="setSortMode('annualFeeDesc')">
+                    <span>High → Low</span>
+                    <span id="checkAnnualFeeDesc"></span>
+                  </button>
+                </div>
+
+                <button type="button" id="sortParentForex" class="filter-option-btn" onclick="toggleFilterSubSlab(event, 'forex')">
+                  <div>
+                    <span>By Forex Markup</span>
+                    <span id="subLabelForex" class="filter-option-sub">Tap to choose order</span>
+                  </div>
+                  <span class="filter-parent-chevron">▾</span>
+                </button>
+                <div id="subSlabForex" class="filter-sub-slab hidden">
+                  <button type="button" id="sortOptForexAsc" class="filter-sub-btn" onclick="setSortMode('forexAsc')">
+                    <span>Low → High (0% first)</span>
+                    <span id="checkForexAsc"></span>
+                  </button>
+                  <button type="button" id="sortOptForexDesc" class="filter-sub-btn" onclick="setSortMode('forexDesc')">
+                    <span>High → Low</span>
+                    <span id="checkForexDesc"></span>
+                  </button>
+                </div>
+
                 <button type="button" id="sortOptLounge" class="filter-option-btn" onclick="setSortMode('lounge')">
                   <div>
                     <span>By Airport Lounge Access</span>
@@ -4312,7 +4433,6 @@
         <button class="bottom-nav-item active" data-view="vault">
           <span class="bottom-nav-icon">🔐</span>
           <span class="bottom-nav-label">My Vault</span>
-          <span class="bottom-nav-badge" id="navVaultCount">0</span>
         </button>
         <button class="bottom-nav-item" data-view="security">
           <span class="bottom-nav-icon">🛡️</span>
@@ -4489,6 +4609,14 @@
                 <span class="rupee-prefix" aria-hidden="true">₹</span>
                 <input type="text" id="cardSpendCriteriaInput" inputmode="decimal" maxlength="14" placeholder="e.g. 50000" autocomplete="off" oninput="sanitizeRupeeInput(this)" />
               </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="cardForexMarkupInput">Forex Markup (%)</label>
+            <div class="rupee-input-wrap">
+              <input type="text" id="cardForexMarkupInput" inputmode="decimal" maxlength="8" placeholder="e.g. 3.5" autocomplete="off" oninput="this.value = this.value.replace(/[^\d.]/g, '')" />
+              <span class="rupee-prefix" style="border-right:none; border-left:1px solid var(--border);" aria-hidden="true">%</span>
             </div>
           </div>
         </div>
@@ -4974,7 +5102,7 @@
       { id: 'kotak', name: 'Kotak Mahindra Bank', sector: 'Private', color: '#ed1c24', short: 'Kotak Mahindra Bank', svg: '<svg width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="36" height="36" rx="8" fill="#ffffff"/><rect x="3" y="3" width="30" height="30" rx="6" fill="#ed1c24"/><path d="M9.5 18C9.5 14 13.2 12.2 16.5 15.5L19.5 20.5C22.8 23.8 26.5 22 26.5 18C26.5 14 22.8 12.2 19.5 15.5L16.5 20.5C13.2 23.8 9.5 22 9.5 18Z" stroke="#ffffff" stroke-width="2.8" fill="none" stroke-linecap="round"/><circle cx="12.6" cy="18" r="1.8" fill="#003874"/><circle cx="23.4" cy="18" r="1.8" fill="#003874"/></svg>' },
       { id: 'idfc', name: 'IDFC FIRST Bank', sector: 'Private', color: '#9c1d26', short: 'IDFC FIRST Bank', svg: '<svg width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="36" height="36" rx="8" fill="#9c1d26"/><rect x="8" y="22.5" width="20" height="3.4" rx="1.6" fill="#ffffff"/><rect x="10.5" y="16.3" width="15" height="3.4" rx="1.6" fill="#ffffff"/><rect x="13.5" y="10.1" width="9" height="3.4" rx="1.6" fill="#ffffff"/></svg>' },
       { id: 'indusind', name: 'IndusInd Bank', sector: 'Private', color: '#832625', short: 'IndusInd Bank', svg: '<svg width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="36" height="36" rx="8" fill="#832625"/><circle cx="18" cy="18" r="11" stroke="#f59e0b" stroke-width="1.8" fill="none"/><path d="M11 23C12.5 16.5 16 13.5 21.5 13.5C23.5 13.5 25 14.8 25.5 16.8C22.5 16.8 20.2 18.2 19.5 23H11Z" fill="#fbbf24"/><circle cx="22.5" cy="12" r="1.5" fill="#fde68a"/></svg>' },
-      { id: 'yes', name: 'YES Bank', sector: 'Private', color: '#00518f', short: 'YES Bank', svg: '<svg width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="36" height="36" rx="8" fill="#ffffff"/><path d="M7.5 19.5L15 26.5L29 10" stroke="#ed1c24" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M11.5 14.5L16.5 19L26 8.5" stroke="#00518f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
+      { id: 'yes', name: 'YES Bank', sector: 'Private', color: '#00518f', short: 'YES Bank', svg: '<svg width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="36" height="36" rx="8" fill="#ffffff"/><path d="M5.5 23.5L13.5 15.5L18.5 19.8L30.5 7.5" stroke="#e31837" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><text x="18" y="21.5" text-anchor="middle" fill="#004c97" font-family="Arial,sans-serif" font-weight="900" font-size="10.2" letter-spacing="0.4">YES</text><rect x="6" y="24.8" width="24" height="6.2" rx="2" fill="#004c97"/><text x="18" y="29.6" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-weight="800" font-size="5.2" letter-spacing="0.9">BANK</text></svg>' },
       { id: 'rbl', name: 'RBL Bank', sector: 'Private', color: '#21327b', short: 'RBL Bank', svg: '<svg width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="36" height="36" rx="8" fill="#21327b"/><polygon points="18,6 29,18 18,30 7,18" fill="#ed1c24"/><text x="18" y="21.5" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-weight="800" font-size="9.5">RBL</text></svg>' },
       { id: 'federal', name: 'Federal Bank', sector: 'Private', color: '#004a8f', short: 'Federal Bank', svg: '<svg width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="36" height="36" rx="8" fill="#ffffff"/><path d="M6 22.5C11 14 16 11 21 15.5C24.5 18.6 27 17.2 30 12.5" stroke="#004a8f" stroke-width="4.2" stroke-linecap="round" fill="none"/><path d="M6.5 26.5C11.5 19.5 16.5 17 21.5 21C25 23.8 27.5 22.2 30 18.2" stroke="#f7b500" stroke-width="3.6" stroke-linecap="round" fill="none"/></svg>' },
       { id: 'bandhan', name: 'Bandhan Bank', sector: 'Private', color: '#004c97', short: 'Bandhan Bank', svg: '<svg width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="36" height="36" rx="8" fill="#004c97"/><path d="M18 7.5C21.2 11.5 22.6 14.8 21 18.5C19.8 21 16.2 21 15 18.5C13.4 14.8 14.8 11.5 18 7.5Z" fill="#ed1c24"/><path d="M18 11.5C19.6 13.8 20 15.8 19 17.5C18.3 18.6 17.7 18.6 17 17.5C16 15.8 16.4 13.8 18 11.5Z" fill="#facc15"/><path d="M8.5 22.5C12 27 24 27 27.5 22.5H8.5Z" fill="#ffffff"/></svg>' },
@@ -5105,7 +5233,7 @@
       'fi-money': 'fi.money'
     };
 
-    const BANK_ICON_DB_NAME = 'pocket_vault_bank_icons_v1';
+    const BANK_ICON_DB_NAME = 'pocket_vault_bank_icons_v5';
     const BANK_ICON_STORE_NAME = 'icons';
     let cachedOnlineBankIcons = {};
     let isRefreshingBankIcons = false;
@@ -5184,18 +5312,217 @@
       return INDIAN_BANKS_LOGO_BANK.find(b => b.id === bankId) || null;
     }
 
+    const INDIAN_BANK_IFSC_SLUGS = {
+      'sbi': 'sbin',
+      'pnb': 'punb',
+      'bob': 'barb',
+      'canara': 'cnrb',
+      'union': 'ubin',
+      'boi': 'bkid',
+      'indian-bank': 'idib',
+      'central-bank': 'cbin',
+      'iob': 'ioba',
+      'uco': 'ucba',
+      'bom': 'mahb',
+      'psb': 'psib',
+      'hdfc': 'hdfc',
+      'icici': 'icic',
+      'axis': 'utib',
+      'kotak': 'kkbk',
+      'idfc': 'idfb',
+      'indusind': 'indb',
+      'yes': 'yesb',
+      'rbl': 'ratn',
+      'federal': 'fdrl',
+      'bandhan': 'bdbl',
+      'idbi': 'ibkl',
+      'kvb': 'kvbl',
+      'sib': 'sibl',
+      'karnataka': 'karb',
+      'cub': 'ciub',
+      'dcb': 'dcbl',
+      'csb': 'csbk',
+      'jkb': 'jaka',
+      'tmb': 'tmbl',
+      'dhanlaxmi': 'dlxb',
+      'nainital': 'ntbl',
+      'au': 'aubl',
+      'equitas': 'esfb',
+      'ujjivan': 'ujvn',
+      'jana': 'jsfb',
+      'suryoday': 'sury',
+      'utkarsh': 'utks',
+      'esaf': 'esmf',
+      'capital-sfb': 'clbl',
+      'shivalik': 'smcb',
+      'unity-sfb': 'unba',
+      'slice-sfb': 'nesf',
+      'airtel-pb': 'airp',
+      'ippb': 'ipos',
+      'fino-pb': 'fino',
+      'jio-pb': 'jiop',
+      'paytm-pb': 'pytm',
+      'hsbc': 'hsbc',
+      'scb': 'scbl',
+      'citi': 'citi',
+      'dbs': 'dbss',
+      'deutsche': 'deut',
+      'barclays': 'barc',
+      'sbm': 'stcb',
+      'bofa': 'bofa',
+      'sbi-card': 'sbin',
+      'bobcard': 'barb'
+    };
+
+    const INDIAN_BANK_ALT_DOMAINS = {
+      'sbi': ['sbi.co.in', 'onlinesbi.sbi', 'www.sbi.co.in', 'sbi.bank.in'],
+      'pnb': ['pnbindia.in', 'www.pnbindia.in', 'pnb.bank.in'],
+      'bob': ['bankofbaroda.in', 'www.bankofbaroda.in', 'bankofbaroda.bank.in'],
+      'canara': ['canarabank.com', 'www.canarabank.com', 'canarabank.bank.in'],
+      'union': ['unionbankofindia.co.in', 'www.unionbankofindia.co.in', 'unionbankofindia.bank.in'],
+      'boi': ['bankofindia.co.in', 'www.bankofindia.co.in', 'bankofindia.bank.in'],
+      'indian-bank': ['indianbank.in', 'www.indianbank.in', 'indianbank.bank.in'],
+      'central-bank': ['centralbankofindia.co.in', 'www.centralbankofindia.co.in', 'centralbank.bank.in'],
+      'iob': ['iob.in', 'www.iob.in', 'iob.bank.in'],
+      'uco': ['ucobank.com', 'www.ucobank.com', 'uco.bank.in'],
+      'bom': ['bankofmaharashtra.in', 'www.bankofmaharashtra.in', 'bankofmaharashtra.bank.in'],
+      'psb': ['punjabandsindbank.co.in', 'www.punjabandsindbank.co.in', 'punjabandsind.bank.in'],
+      'hdfc': ['hdfcbank.com', 'www.hdfcbank.com', 'hdfc.bank.in'],
+      'icici': ['icicibank.com', 'www.icicibank.com', 'icici.bank.in'],
+      'axis': ['axisbank.com', 'www.axisbank.com', 'axis.bank.in'],
+      'kotak': ['kotak.com', 'www.kotak.com', 'kotak.bank.in'],
+      'idfc': ['idfcfirstbank.com', 'www.idfcfirstbank.com', 'idfcfirst.bank.in'],
+      'indusind': ['indusind.com', 'www.indusind.com', 'indusind.bank.in'],
+      'yes': ['yesbank.in', 'www.yesbank.in', 'yes.bank.in'],
+      'rbl': ['rblbank.com', 'www.rblbank.com', 'rbl.bank.in'],
+      'federal': ['federalbank.co.in', 'www.federalbank.co.in', 'federal.bank.in'],
+      'bandhan': ['bandhanbank.com', 'www.bandhanbank.com'],
+      'idbi': ['idbibank.in', 'www.idbibank.in'],
+      'kvb': ['kvb.co.in', 'www.kvb.co.in'],
+      'sib': ['southindianbank.com', 'www.southindianbank.com'],
+      'karnataka': ['karnatakabank.com', 'www.karnatakabank.com'],
+      'cub': ['cityunionbank.com', 'www.cityunionbank.com'],
+      'dcb': ['dcbbank.com', 'www.dcbbank.com'],
+      'csb': ['csb.co.in', 'www.csb.co.in'],
+      'jkb': ['jkbank.com', 'www.jkbank.com'],
+      'tmb': ['tmb.in', 'www.tmb.in'],
+      'dhanlaxmi': ['dhanbank.com', 'www.dhanbank.com'],
+      'nainital': ['nainitalbank.co.in', 'www.nainitalbank.co.in'],
+      'au': ['aubank.in', 'www.aubank.in', 'au.bank.in'],
+      'equitas': ['equitasbank.com', 'www.equitasbank.com'],
+      'ujjivan': ['ujjivansfb.in', 'www.ujjivansfb.in'],
+      'jana': ['janabank.com', 'www.janabank.com'],
+      'suryoday': ['suryodaybank.com', 'www.suryodaybank.com'],
+      'utkarsh': ['utkarsh.bank', 'www.utkarsh.bank'],
+      'esaf': ['esafbank.com', 'www.esafbank.com'],
+      'airtel-pb': ['airtel.in', 'www.airtel.in'],
+      'ippb': ['ippbonline.com', 'www.ippbonline.com'],
+      'fino-pb': ['finobank.com', 'www.finobank.com'],
+      'jio-pb': ['jiopaymentsbank.com', 'jio.com'],
+      'paytm-pb': ['paytm.com', 'paytmbank.com'],
+      'hsbc': ['hsbc.co.in', 'hsbc.com'],
+      'scb': ['sc.com', 'www.sc.com'],
+      'citi': ['citi.com', 'citibank.co.in'],
+      'dbs': ['dbs.com', 'www.dbs.com'],
+      'deutsche': ['db.com', 'deutschebank.co.in'],
+      'barclays': ['barclays.in', 'barclays.co.uk'],
+      'amex-bank': ['americanexpress.com', 'www.americanexpress.com'],
+      'sbm': ['sbmbank.co.in', 'www.sbmbank.co.in'],
+      'bofa': ['bankofamerica.com', 'www.bankofamerica.com'],
+      'sbi-card': ['sbicard.com', 'www.sbicard.com'],
+      'bobcard': ['bobcard.co.in', 'www.bobcard.co.in'],
+      'onecard': ['getonecard.app', 'www.getonecard.app'],
+      'scapia': ['scapia.cards', 'www.scapia.cards'],
+      'jupiter': ['jupiter.money', 'www.jupiter.money'],
+      'fi-money': ['fi.money', 'www.fi.money']
+    };
+
+    function getBankLogoCandidateUrls(bankId, bustTs = '') {
+      const urls = [];
+      const slug = INDIAN_BANK_IFSC_SLUGS[bankId];
+      const qBust = bustTs ? `?v=${bustTs}` : '';
+      const ampBust = bustTs ? `&v=${bustTs}` : '';
+      if (slug) {
+        const base = `https://cdn.jsdelivr.net/gh/praveenpuglia/indian-banks/assets/logos/${slug}`;
+        urls.push(`${base}/symbol.svg${qBust}`);
+        urls.push(`${base}/symbol.png${qBust}`);
+        urls.push(`${base}/logo.svg${qBust}`);
+        urls.push(`${base}/logo.png${qBust}`);
+      }
+      const domains = INDIAN_BANK_ALT_DOMAINS[bankId] || (INDIAN_BANK_DOMAINS[bankId] ? [INDIAN_BANK_DOMAINS[bankId]] : []);
+      domains.forEach(d => {
+        urls.push(`https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://${encodeURIComponent(d)}&size=128${ampBust}`);
+      });
+      domains.forEach(d => {
+        urls.push(`https://www.google.com/s2/favicons?domain=${encodeURIComponent(d)}&sz=128${ampBust}`);
+      });
+      domains.forEach(d => {
+        urls.push(`https://icons.duckduckgo.com/ip3/${encodeURIComponent(d)}.ico`);
+      });
+      return urls;
+    }
+
+    function isTrustedCdnBankLogo(url) {
+      return typeof url === 'string' && url.includes('cdn.jsdelivr.net/gh/praveenpuglia/indian-banks/');
+    }
+
+    function isGoogleFaviconUrl(url) {
+      return typeof url === 'string' && (url.includes('google.com/s2/favicons') || url.includes('gstatic.com/faviconV2'));
+    }
+
+    function handleBankLogoImgError(imgEl) {
+      if (!imgEl) return;
+      const bankId = imgEl.getAttribute('data-bank-id') || '';
+      const step = parseInt(imgEl.getAttribute('data-fallback-step') || '0', 10);
+      const candidates = getBankLogoCandidateUrls(bankId);
+      const nextStep = step + 1;
+      if (nextStep < candidates.length) {
+        imgEl.setAttribute('data-fallback-step', String(nextStep));
+        imgEl.src = candidates[nextStep];
+      } else {
+        imgEl.style.display = 'none';
+        if (imgEl.nextElementSibling) imgEl.nextElementSibling.style.display = 'inline-flex';
+      }
+    }
+
+    function handleBankLogoImgLoad(imgEl) {
+      if (!imgEl) return;
+      const src = imgEl.currentSrc || imgEl.src || '';
+      if (!isTrustedCdnBankLogo(src)) {
+        const w = imgEl.naturalWidth || 0;
+        const h = imgEl.naturalHeight || 0;
+        if (isGoogleFaviconUrl(src)) {
+          if (w <= 16 || h <= 16) {
+            handleBankLogoImgError(imgEl);
+            return;
+          }
+        } else if (w < 16 || h < 16) {
+          handleBankLogoImgError(imgEl);
+          return;
+        }
+      }
+      imgEl.style.display = 'block';
+      if (imgEl.nextElementSibling) imgEl.nextElementSibling.style.display = 'none';
+    }
+
+    window.handleBankLogoImgError = handleBankLogoImgError;
+    window.handleBankLogoImgLoad = handleBankLogoImgLoad;
+
     function getBankLogoMarkup(bankOrId, size = 32) {
       const bank = typeof bankOrId === 'string' ? getIndianBankById(bankOrId) : bankOrId;
       if (!bank) return '';
-      const liveSrc = cachedOnlineBankIcons[bank.id];
-      if (liveSrc) {
-        const safeSrc = escapeHtml(liveSrc);
-        return `<img src="${safeSrc}" alt="${escapeHtml(bank.short)}" class="bank-logo-live-img" style="width:${size}px;height:${size}px;" loading="lazy" decoding="async" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline-flex';" /><span class="bank-logo-fallback-svg" style="display:none;">${bank.svg}</span>`;
+      const cachedSrc = cachedOnlineBankIcons[bank.id];
+      const candidates = getBankLogoCandidateUrls(bank.id);
+      const primarySrc = cachedSrc || (candidates.length > 0 ? candidates[0] : '');
+      const initialStep = cachedSrc ? -1 : 0;
+      if (primarySrc) {
+        const safeSrc = escapeHtml(primarySrc);
+        return `<img src="${safeSrc}" alt="${escapeHtml(bank.short)}" class="bank-logo-live-img" data-bank-id="${escapeHtml(bank.id)}" data-fallback-step="${initialStep}" style="width:${size}px;height:${size}px;" decoding="async" referrerpolicy="no-referrer" onload="window.handleBankLogoImgLoad(this)" onerror="window.handleBankLogoImgError(this)" /><span class="bank-logo-fallback-svg" style="display:none;">${bank.svg}</span>`;
       }
       return bank.svg;
     }
 
-    function loadImgToDataUrl(url, timeoutMs = 4500) {
+    function verifyDirectImgUrl(url, timeoutMs = 4200) {
       return new Promise((resolve) => {
         const img = new Image();
         let settled = false;
@@ -5206,48 +5533,16 @@
           resolve(val);
         };
         const timer = setTimeout(() => done(null), timeoutMs);
-        img.crossOrigin = 'anonymous';
+        img.referrerPolicy = 'no-referrer';
         img.onload = () => {
-          try {
-            const w = img.naturalWidth || 0;
-            const h = img.naturalHeight || 0;
-            if (w < 24 || h < 24) { done(null); return; }
-            const canvas = document.createElement('canvas');
-            canvas.width = 128;
-            canvas.height = 128;
-            const ctx = canvas.getContext('2d');
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, 128, 128);
-            const scale = Math.min(112 / w, 112 / h);
-            const dw = Math.round(w * scale);
-            const dh = Math.round(h * scale);
-            ctx.drawImage(img, Math.round((128 - dw) / 2), Math.round((128 - dh) / 2), dw, dh);
-            const dataUrl = canvas.toDataURL('image/png');
-            done(dataUrl);
-          } catch {
-            done(null);
+          if (isTrustedCdnBankLogo(url)) {
+            done(url);
+            return;
           }
-        };
-        img.onerror = () => done(null);
-        img.src = url;
-      });
-    }
-
-    function verifyDirectImgUrl(url, timeoutMs = 4000) {
-      return new Promise((resolve) => {
-        const img = new Image();
-        let settled = false;
-        const done = (val) => {
-          if (settled) return;
-          settled = true;
-          clearTimeout(timer);
-          resolve(val);
-        };
-        const timer = setTimeout(() => done(null), timeoutMs);
-        img.onload = () => {
           const w = img.naturalWidth || 0;
           const h = img.naturalHeight || 0;
-          done(w >= 24 && h >= 24 ? url : null);
+          const ok = isGoogleFaviconUrl(url) ? (w > 16 && h > 16) : (w >= 16 && h >= 16);
+          done(ok ? url : null);
         };
         img.onerror = () => done(null);
         img.src = url;
@@ -5255,28 +5550,9 @@
     }
 
     async function fetchLatestBankIconForBank(bank, bustTs) {
-      const domain = INDIAN_BANK_DOMAINS[bank.id];
-      if (!domain) return null;
-
-      // 1. Try CORS-readable high-res logo sources so we can cache PNG data URL offline in IndexedDB
-      const corsCandidates = [
-        `https://logo.clearbit.com/${domain}?size=128&v=${bustTs}`,
-        `https://icon.horse/icon/${domain}?v=${bustTs}`,
-        `https://www.google.com/s2/favicons?domain=${domain}&sz=128&v=${bustTs}`
-      ];
-      for (const u of corsCandidates) {
-        const dataUrl = await loadImgToDataUrl(u, 4000);
-        if (dataUrl) return dataUrl;
-      }
-
-      // 2. Fallback: verify direct high-res favicon/logo URL (works even if CORS headers are absent)
-      const directCandidates = [
-        `https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://${domain}&size=128&v=${bustTs}`,
-        `https://www.google.com/s2/favicons?domain=${domain}&sz=128&v=${bustTs}`,
-        `https://icons.duckduckgo.com/ip3/${domain}.ico`
-      ];
-      for (const u of directCandidates) {
-        const verified = await verifyDirectImgUrl(u, 3800);
+      const candidates = getBankLogoCandidateUrls(bank.id, bustTs);
+      for (const u of candidates) {
+        const verified = await verifyDirectImgUrl(u, 3600);
         if (verified) return verified;
       }
       return null;
@@ -5320,6 +5596,8 @@
               cachedOnlineBankIcons[bank.id] = src;
               toPersist.push([bank.id, { src, updatedAt: bustTs }]);
               updatedCount += 1;
+            } else if (cachedOnlineBankIcons[bank.id]) {
+              delete cachedOnlineBankIcons[bank.id];
             }
           }));
           setBankRefreshButtonsState(true, `${doneCount}/${total}`);
@@ -6218,7 +6496,7 @@
     function getSortModeForPage(pageKey) {
       const saved = pageSortModes[pageKey];
       if (isCardSegment(pageKey)) {
-        if (['name', 'annualFee', 'lounge', 'network'].includes(saved)) return saved;
+        if (['name', 'annualFee', 'annualFeeDesc', 'forexAsc', 'forexDesc', 'lounge', 'network'].includes(saved)) return saved;
         return 'name';
       }
       return saved === 'name' ? 'name' : 'modified';
@@ -6319,6 +6597,15 @@
       return Number.isFinite(num) ? num : -1;
     }
 
+    function getCardForexNumeric(item, emptyFallback) {
+      const raw = (item.cardForexMarkup !== undefined && item.cardForexMarkup !== null)
+        ? String(item.cardForexMarkup).replace(/[^\d.]/g, '').trim()
+        : '';
+      if (raw === '') return emptyFallback;
+      const num = parseFloat(raw);
+      return Number.isFinite(num) ? num : emptyFallback;
+    }
+
     function sortItems(items, pageKey) {
       const mode = getSortModeForPage(pageKey);
       const copy = [...items];
@@ -6327,6 +6614,26 @@
       } else if (mode === 'annualFee') {
         copy.sort((a, b) => {
           const diff = getCardAnnualFeeNumeric(a) - getCardAnnualFeeNumeric(b);
+          if (diff !== 0) return diff;
+          return (a.title || '').localeCompare(b.title || '', undefined, { sensitivity: 'base' });
+        });
+      } else if (mode === 'annualFeeDesc') {
+        copy.sort((a, b) => {
+          const aVal = (a.cardFeeType || 'Free') !== 'Annual' ? 0 : (getCardAnnualFeeNumeric(a) === Number.MAX_SAFE_INTEGER ? 0 : getCardAnnualFeeNumeric(a));
+          const bVal = (b.cardFeeType || 'Free') !== 'Annual' ? 0 : (getCardAnnualFeeNumeric(b) === Number.MAX_SAFE_INTEGER ? 0 : getCardAnnualFeeNumeric(b));
+          const diff = bVal - aVal;
+          if (diff !== 0) return diff;
+          return (a.title || '').localeCompare(b.title || '', undefined, { sensitivity: 'base' });
+        });
+      } else if (mode === 'forexAsc') {
+        copy.sort((a, b) => {
+          const diff = getCardForexNumeric(a, Number.MAX_SAFE_INTEGER) - getCardForexNumeric(b, Number.MAX_SAFE_INTEGER);
+          if (diff !== 0) return diff;
+          return (a.title || '').localeCompare(b.title || '', undefined, { sensitivity: 'base' });
+        });
+      } else if (mode === 'forexDesc') {
+        copy.sort((a, b) => {
+          const diff = getCardForexNumeric(b, -1) - getCardForexNumeric(a, -1);
           if (diff !== 0) return diff;
           return (a.title || '').localeCompare(b.title || '', undefined, { sensitivity: 'base' });
         });
@@ -6362,15 +6669,43 @@
       document.getElementById('sortOptModified').classList.toggle('hidden', isCardSeg);
       document.getElementById('cardSortSection').classList.toggle('hidden', !isCardSeg);
 
+      const isAnnualActive = activeMode === 'annualFee' || activeMode === 'annualFeeDesc';
+      const isForexActive = activeMode === 'forexAsc' || activeMode === 'forexDesc';
+
       document.getElementById('sortOptName').classList.toggle('active', activeMode === 'name');
       document.getElementById('sortOptModified').classList.toggle('active', activeMode === 'modified');
+      document.getElementById('sortParentAnnualFee')?.classList.toggle('active', isAnnualActive);
+      document.getElementById('sortParentForex')?.classList.toggle('active', isForexActive);
       document.getElementById('sortOptAnnualFee').classList.toggle('active', activeMode === 'annualFee');
+      document.getElementById('sortOptAnnualFeeDesc').classList.toggle('active', activeMode === 'annualFeeDesc');
+      document.getElementById('sortOptForexAsc').classList.toggle('active', activeMode === 'forexAsc');
+      document.getElementById('sortOptForexDesc').classList.toggle('active', activeMode === 'forexDesc');
       document.getElementById('sortOptLounge').classList.toggle('active', activeMode === 'lounge');
       document.getElementById('sortOptNetwork').classList.toggle('active', activeMode === 'network');
+
+      const subLblAnnual = document.getElementById('subLabelAnnualFee');
+      if (subLblAnnual) {
+        subLblAnnual.textContent = activeMode === 'annualFee'
+          ? 'Selected: Low → High'
+          : activeMode === 'annualFeeDesc'
+            ? 'Selected: High → Low'
+            : 'Tap to choose order';
+      }
+      const subLblForex = document.getElementById('subLabelForex');
+      if (subLblForex) {
+        subLblForex.textContent = activeMode === 'forexAsc'
+          ? 'Selected: Low → High'
+          : activeMode === 'forexDesc'
+            ? 'Selected: High → Low'
+            : 'Tap to choose order';
+      }
 
       document.getElementById('checkName').textContent = activeMode === 'name' ? '✓' : '';
       document.getElementById('checkModified').textContent = activeMode === 'modified' ? '✓' : '';
       document.getElementById('checkAnnualFee').textContent = activeMode === 'annualFee' ? '✓' : '';
+      document.getElementById('checkAnnualFeeDesc').textContent = activeMode === 'annualFeeDesc' ? '✓' : '';
+      document.getElementById('checkForexAsc').textContent = activeMode === 'forexAsc' ? '✓' : '';
+      document.getElementById('checkForexDesc').textContent = activeMode === 'forexDesc' ? '✓' : '';
       document.getElementById('checkLounge').textContent = activeMode === 'lounge' ? '✓' : '';
       document.getElementById('checkNetwork').textContent = activeMode === 'network' ? '✓' : '';
 
@@ -6411,14 +6746,45 @@
       }
     }
 
+    function collapseAllFilterSubSlabs() {
+      ['subSlabAnnualFee', 'subSlabForex'].forEach(id => {
+        document.getElementById(id)?.classList.add('hidden');
+      });
+      ['sortParentAnnualFee', 'sortParentForex'].forEach(id => {
+        document.getElementById(id)?.classList.remove('expanded');
+      });
+    }
+
+    function toggleFilterSubSlab(event, group) {
+      if (event) event.stopPropagation();
+      const map = {
+        annualFee: { slab: 'subSlabAnnualFee', btn: 'sortParentAnnualFee' },
+        forex: { slab: 'subSlabForex', btn: 'sortParentForex' }
+      };
+      const target = map[group];
+      if (!target) return;
+      const slabEl = document.getElementById(target.slab);
+      const btnEl = document.getElementById(target.btn);
+      if (!slabEl || !btnEl) return;
+      const willOpen = slabEl.classList.contains('hidden');
+      collapseAllFilterSubSlabs();
+      if (willOpen) {
+        slabEl.classList.remove('hidden');
+        btnEl.classList.add('expanded');
+      }
+    }
+
+    window.toggleFilterSubSlab = toggleFilterSubSlab;
+
     function closeFilterPopover() {
+      collapseAllFilterSubSlabs();
       document.getElementById('filterPopover').classList.add('hidden');
     }
 
     function setSortMode(mode) {
       const pageKey = getCurrentPageKey();
       const allowed = isCardSegment(pageKey)
-        ? ['name', 'annualFee', 'lounge', 'network']
+        ? ['name', 'annualFee', 'annualFeeDesc', 'forexAsc', 'forexDesc', 'lounge', 'network']
         : ['name', 'modified'];
       const chosen = allowed.includes(mode) ? mode : allowed[0];
       pageSortModes[pageKey] = chosen;
@@ -6434,7 +6800,10 @@
       const labels = {
         name: 'by Name',
         modified: 'by Modifications',
-        annualFee: 'by Annual Fee',
+        annualFee: 'by Annual Fee (Low → High)',
+        annualFeeDesc: 'by Annual Fee (High → Low)',
+        forexAsc: 'by Forex Markup (Low → High)',
+        forexDesc: 'by Forex Markup (High → Low)',
         lounge: 'by Airport Lounge Access',
         network: 'by Card Network'
       };
@@ -6704,8 +7073,7 @@
       slider.innerHTML = vaultSegments.map((seg, idx) => {
         const count = getItemsForSegment(seg).length;
         const isActive = !isFavoritesMode && idx === currentSegmentIndex;
-        const isCardsSeg = seg.type === 'cards' || seg.id === 'cards';
-        const countBadgeHtml = isCardsSeg ? `<span class="segment-tab-count">${count}</span>` : '';
+        const countBadgeHtml = `<span class="segment-tab-count">${count}</span>`;
         return `
           <div class="segment-tab ${isActive ? 'active' : ''}" data-seg-index="${idx}" data-seg-id="${escapeHtml(seg.id)}"
             onpointerdown="handleSegPointerDown(event, ${idx})"
@@ -6852,7 +7220,8 @@
       cardExpiry: { label: 'Valid Thru (MM/YY)', size: 12, color: '#ffffff' },
       cardCvv: { label: 'CVV', size: 12, color: '#ffffff' },
       cardLoungeQuarter: { label: 'Airport Lounge/Quarter', size: 9, color: '#f8fafc' },
-      cardSpendCriteria: { label: 'Spend Criteria/Quarter', size: 9, color: '#f8fafc' }
+      cardSpendCriteria: { label: 'Spend Criteria/Quarter', size: 9, color: '#f8fafc' },
+      cardForexMarkup: { label: 'Forex Markup', size: 9, color: '#f8fafc' }
     };
 
     function getCardTextStyle(item, field) {
@@ -6902,6 +7271,12 @@
       const stCvv = getCardTextStyle(item, 'cardCvv');
       const stLounge = getCardTextStyle(item, 'cardLoungeQuarter');
       const stSpend = getCardTextStyle(item, 'cardSpendCriteria');
+      const stForex = getCardTextStyle(item, 'cardForexMarkup');
+      const forexLabel = escapeHtml((item.cardForexLabel || '').trim() || 'Forex Markup');
+      const rawForexStr = (item.cardForexMarkup !== undefined && item.cardForexMarkup !== null)
+        ? String(item.cardForexMarkup).replace(/[^\d.]/g, '').trim()
+        : '';
+      const forexVal = rawForexStr !== '' ? `${escapeHtml(rawForexStr)}%` : '--%';
       const loungeLabel = escapeHtml((item.cardLoungeLabel || '').trim() || 'Airport Lounge/Quarter');
       const spendLabel = escapeHtml((item.cardSpendLabel || '').trim() || 'Spend Criteria/Quarter');
       const rawLoungeStr = (item.cardLoungeQuarter !== undefined && item.cardLoungeQuarter !== null)
@@ -6920,18 +7295,32 @@
         ? escapeHtml(String(item.cardFeeChargedOn).trim())
         : '--';
 
+      const forexHtml = `
+            <button type="button" class="bank-forex-line" onpointerdown="event.stopPropagation()" onclick="openCardTextEditor(event, '${item.id}', 'cardForexMarkup')" title="Click to edit Forex Markup %, font size & colour" style="font-size: ${stForex.size}px; color: ${escapeHtml(stForex.color)};">
+              <span class="bank-perk-label">${forexLabel}:</span>
+              <span class="bank-perk-val">${forexVal}</span>
+            </button>
+      `;
+
       const creditMidHtml = isCredit ? `
-            <div class="bank-mid-dates">
-              <div class="bank-date-chip" onclick="openCardTextEditor(event, '${item.id}', 'cardBillingDay')" title="Click to edit Billing Day, font size & colour">
-                <div class="card-field-label" style="color: ${escapeHtml(stBill.color)}; opacity: 0.78;">Bill</div>
-                <div class="card-field-value" style="font-size: ${stBill.size}px; color: ${escapeHtml(stBill.color)};">${formatDayShort(item.cardBillingDay) || '<span class="placeholder">--</span>'}</div>
+            <div class="bank-right-meta-stack">
+              <div class="bank-mid-dates">
+                <div class="bank-date-chip" onclick="openCardTextEditor(event, '${item.id}', 'cardBillingDay')" title="Click to edit Billing Day, font size & colour">
+                  <div class="card-field-label" style="color: ${escapeHtml(stBill.color)}; opacity: 0.78;">Bill</div>
+                  <div class="card-field-value" style="font-size: ${stBill.size}px; color: ${escapeHtml(stBill.color)};">${formatDayShort(item.cardBillingDay) || '<span class="placeholder">--</span>'}</div>
+                </div>
+                <div class="bank-date-chip" onclick="openCardTextEditor(event, '${item.id}', 'cardDueDay')" title="Click to edit Due Day, font size & colour">
+                  <div class="card-field-label" style="color: ${escapeHtml(stDue.color)}; opacity: 0.78;">Due</div>
+                  <div class="card-field-value" style="font-size: ${stDue.size}px; color: ${escapeHtml(stDue.color)};">${formatDayShort(item.cardDueDay) || '<span class="placeholder">--</span>'}</div>
+                </div>
               </div>
-              <div class="bank-date-chip" onclick="openCardTextEditor(event, '${item.id}', 'cardDueDay')" title="Click to edit Due Day, font size & colour">
-                <div class="card-field-label" style="color: ${escapeHtml(stDue.color)}; opacity: 0.78;">Due</div>
-                <div class="card-field-value" style="font-size: ${stDue.size}px; color: ${escapeHtml(stDue.color)};">${formatDayShort(item.cardDueDay) || '<span class="placeholder">--</span>'}</div>
-              </div>
+              ${forexHtml}
             </div>
-      ` : '';
+      ` : `
+            <div class="bank-right-meta-stack">
+              ${forexHtml}
+            </div>
+      `;
 
       const feeBadgeHtml = `
                 <span class="bank-fee-pill ${feeType === 'Annual' ? 'annual' : ''}" onclick="openCardTextEditor(event, '${item.id}', 'cardFee')" title="Click to edit fee, font size & colour" style="font-size: ${stFee.size}px; color: ${escapeHtml(stFee.color)};">${escapeHtml(feeLabel)}</span>
@@ -7030,7 +7419,6 @@
                 <div class="card-field-label" style="color: ${escapeHtml(stExpiry.color)}; opacity: 0.78;">Valid Thru</div>
                 <div class="card-field-value" style="font-size: ${stExpiry.size}px; color: ${escapeHtml(stExpiry.color)};">${escapeHtml(item.cardExpiry) || '<span class="placeholder">MM/YY</span>'}</div>
               </div>
-              <button class="icon-btn" onclick="event.stopPropagation(); copyItemField('${item.id}', 'cardExpiry')" title="Copy Expiry">📋</button>
             </div>
 
             <div class="bank-sub-field compact">
@@ -7038,7 +7426,6 @@
                 <div class="card-field-label" style="color: ${escapeHtml(stCvv.color)}; opacity: 0.78;">CVV</div>
                 <div class="card-field-value" style="font-size: ${stCvv.size}px; color: ${escapeHtml(stCvv.color)};">${cvvDisplay}</div>
               </div>
-              <button class="icon-btn" onclick="event.stopPropagation(); copyItemField('${item.id}', 'cardCvv')" title="Copy CVV">📋</button>
             </div>
           </div>
 
@@ -8318,6 +8705,8 @@
         inp.value = inp.value.replace(/\D/g, '').slice(0, 2);
       } else if (field === 'cardLoungeQuarter') {
         inp.value = inp.value.replace(/\D/g, '').slice(0, 6);
+      } else if (field === 'cardForexMarkup') {
+        inp.value = inp.value.replace(/[^\d.]/g, '').slice(0, 8);
       }
       syncCardTextPreview();
     }
@@ -8352,6 +8741,10 @@
         const lbl = (document.getElementById('ctPerkLabelInput')?.value || '').trim() || 'Airport Lounge/Quarter';
         const num = (document.getElementById('ctValueInput')?.value || '').trim();
         previewText = `${lbl}: ${num || '--'}`;
+      } else if (field === 'cardForexMarkup') {
+        const lbl = (document.getElementById('ctPerkLabelInput')?.value || '').trim() || 'Forex Markup';
+        const num = (document.getElementById('ctValueInput')?.value || '').replace(/[^\d.]/g, '').trim();
+        previewText = `${lbl}: ${num !== '' ? num + '%' : '--%'}`;
       } else {
         previewText = (document.getElementById('ctValueInput')?.value || '').trim() || 'Preview';
       }
@@ -8387,7 +8780,7 @@
       const perkLabelWrap = document.getElementById('ctPerkLabelWrap');
       const perkLabelInp = document.getElementById('ctPerkLabelInput');
       const isRupeeOnly = field === 'cardSpendCriteria';
-      const isPerkField = field === 'cardLoungeQuarter' || field === 'cardSpendCriteria' || field === 'cardFeeWaiver' || field === 'cardFeeChargedOn';
+      const isPerkField = field === 'cardLoungeQuarter' || field === 'cardSpendCriteria' || field === 'cardFeeWaiver' || field === 'cardFeeChargedOn' || field === 'cardForexMarkup';
       textWrap.classList.toggle('hidden', field === 'cardKind' || field === 'cardFee' || isRupeeOnly);
       kindWrap.classList.toggle('hidden', field !== 'cardKind');
       feeWrap.classList.toggle('hidden', field !== 'cardFee');
@@ -8400,7 +8793,9 @@
             ? ((item.cardFeeWaiverLabel || '').trim() || 'Fee waiver criteria')
             : field === 'cardFeeChargedOn'
               ? ((item.cardFeeChargedOnLabel || '').trim() || 'Fee is charged on')
-              : ((item.cardSpendLabel || '').trim() || 'Spend Criteria/Quarter');
+              : field === 'cardForexMarkup'
+                ? ((item.cardForexLabel || '').trim() || 'Forex Markup')
+                : ((item.cardSpendLabel || '').trim() || 'Spend Criteria/Quarter');
       }
 
       const inp = document.getElementById('ctValueInput');
@@ -8536,6 +8931,10 @@
           const customLbl = (document.getElementById('ctPerkLabelInput')?.value || '').trim();
           item.cardLoungeLabel = customLbl || 'Airport Lounge/Quarter';
           item.cardLoungeQuarter = rawVal.replace(/\D/g, '');
+        } else if (field === 'cardForexMarkup') {
+          const customLbl = (document.getElementById('ctPerkLabelInput')?.value || '').trim();
+          item.cardForexLabel = customLbl || 'Forex Markup';
+          item.cardForexMarkup = rawVal.replace(/[^\d.]/g, '').trim();
         } else if (field === 'cardHolder') {
           item.cardHolder = rawVal.toUpperCase();
         } else {
@@ -8964,7 +9363,7 @@
 
     // --- Render All ---
     function renderAll() {
-      document.getElementById('navVaultCount').textContent = vaultItems.length;
+      const navCountEl = document.getElementById('navVaultCount'); if (navCountEl) navCountEl.textContent = vaultItems.length;
       document.getElementById('topFavCount').textContent = vaultItems.filter(i => i.favorite).length;
       renderSegmentSlider();
       populateCategoryDropdown();
@@ -9339,6 +9738,8 @@
           const spendInp = document.getElementById('cardSpendCriteriaInput');
           if (loungeInp) loungeInp.value = item.cardLoungeQuarter !== undefined && item.cardLoungeQuarter !== null ? String(item.cardLoungeQuarter) : '';
           if (spendInp) spendInp.value = stripRupeeAmount(item.cardSpendCriteria || '');
+          const forexInp = document.getElementById('cardForexMarkupInput');
+          if (forexInp) forexInp.value = item.cardForexMarkup !== undefined && item.cardForexMarkup !== null ? String(item.cardForexMarkup).replace(/[^\d.]/g, '') : '';
           syncModalSpendCriteriaVisibility();
           modalDraftBgMode = item.bgMode || (item.bgPhoto ? 'photo' : 'default');
           modalDraftSolidColor = item.solidBgColor || '#1e3a8a';
@@ -9371,6 +9772,8 @@
         const spendInpNew = document.getElementById('cardSpendCriteriaInput');
         if (loungeInpNew) loungeInpNew.value = '';
         if (spendInpNew) spendInpNew.value = '';
+        const forexInpNew = document.getElementById('cardForexMarkupInput');
+        if (forexInpNew) forexInpNew.value = '';
         syncModalSpendCriteriaVisibility();
         modalDraftBgMode = 'default';
         modalDraftSolidColor = '#1e3a8a';
@@ -9498,6 +9901,8 @@
             const cleanSpend = stripRupeeAmount(document.getElementById('cardSpendCriteriaInput')?.value || '');
             return cleanSpend ? `₹${cleanSpend}` : '';
           })(),
+          cardForexLabel: (existing && existing.cardForexLabel) || undefined,
+          cardForexMarkup: (document.getElementById('cardForexMarkupInput')?.value || '').replace(/[^\d.]/g, '').trim(),
           notes: document.getElementById('itemNotes').value.trim(),
           favorite: document.getElementById('itemFavorite').checked,
           icon: existing ? existing.icon : '💳',
