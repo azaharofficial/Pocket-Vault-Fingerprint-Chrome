@@ -1460,27 +1460,35 @@
 
     .bank-card-header-row {
       display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
+      flex-direction: column;
+      gap: 0;
       width: 100%;
     }
 
-    .bank-card-header-left {
+    .bank-card-top-row {
       display: flex;
-      flex-direction: column;
       align-items: flex-start;
-      gap: 3px;
+      justify-content: space-between;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .bank-card-meta-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      margin-top: -10px;
+    }
+
+    .bank-card-meta-row > .bank-card-mid {
       flex: 1;
       min-width: 0;
     }
 
-    .bank-card-header-right {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 5px;
-      flex-shrink: 0;
+    .bank-card-meta-row > .bank-right-meta-stack {
+      margin-top: 15px;
     }
 
     .card-top-right-row {
@@ -2144,6 +2152,11 @@
       text-align: right;
     }
 
+    .bank-details-row .bank-sub-field.compact .card-field-label {
+      font-size: calc(0.6rem + 2px);
+      white-space: nowrap;
+    }
+
     .bank-billing-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -2168,7 +2181,7 @@
     }
 
     .bank-sub-field.compact .card-field-value {
-      font-size: 0.77rem;
+      font-size: calc(0.77rem + 2px);
     }
 
     .bank-sub-field:hover {
@@ -7660,8 +7673,8 @@
       cardDueDay: { label: 'Due Day (1–31)', size: 11, color: '#ffffff' },
       cardNumber: { label: 'Card Number', size: 17, color: '#ffffff' },
       cardHolder: { label: 'Cardholder Name', size: 13, color: '#ffffff' },
-      cardExpiry: { label: 'Valid Thru (MM/YY)', size: 12, color: '#ffffff' },
-      cardCvv: { label: 'CVV', size: 12, color: '#ffffff' },
+      cardExpiry: { label: 'Valid Thru (MM/YY)', size: 14, color: '#ffffff' },
+      cardCvv: { label: 'CVV', size: 14, color: '#ffffff' },
       cardLoungeQuarter: { label: 'Airport Lounge/Quarter', size: 9, color: '#f8fafc' },
       cardSpendCriteria: { label: 'Spend Criteria/Quarter', size: 9, color: '#f8fafc' },
       cardForexMarkup: { label: 'Forex Markup', size: 9, color: '#f8fafc' }
@@ -7803,12 +7816,24 @@
           onpointerdown="startSlabLongPress(event, '${item.id}')" onpointerup="cancelSlabLongPress(event)" onpointerleave="cancelSlabLongPress(event)" onpointercancel="cancelSlabLongPress(event)" oncontextmenu="handleSlabContextMenu(event, '${item.id}')">
           ${bgPhotoHtml}
           <div class="bank-card-header-row">
-            <div class="bank-card-header-left">
-              <div class="card-top">
-                <button type="button" class="card-name-box" onclick="openCardTextEditor(event, '${item.id}', 'title')" title="Click to edit card name, font size & colour">
-                  <span class="card-title" style="font-size: ${stTitle.size}px; color: ${escapeHtml(stTitle.color)};">${escapeHtml(item.title)}</span>
+            <div class="bank-card-top-row">
+              <button type="button" class="card-name-box" onclick="openCardTextEditor(event, '${item.id}', 'title')" title="Click to edit card name, font size & colour">
+                <span class="card-title" style="font-size: ${stTitle.size}px; color: ${escapeHtml(stTitle.color)};">${escapeHtml(item.title)}</span>
+              </button>
+              <div class="card-top-right-row" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()">
+                <button type="button" class="card-eye-btn ${isRevealed ? 'revealed' : ''}" onclick="event.stopPropagation(); toggleReveal('${item.id}')" title="${isRevealed ? 'Hide Card Details' : 'Show Card Details'}" aria-label="${isRevealed ? 'Hide Card Details' : 'Show Card Details'}">
+                  ${isRevealed
+                    ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`
+                    : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`}
                 </button>
+                <div class="card-bank-square-wrap">
+                  ${getIndianBankById(item.bankLogoId)
+                    ? `<button type="button" class="card-bank-square-btn" data-quick-id="${item.id}" data-quick-focus="bank" onpointerdown="event.stopPropagation()" onclick="event.preventDefault(); event.stopPropagation(); window.openQuickBankNetworkModal && window.openQuickBankNetworkModal('${item.id}', 'bank')" title="Change Bank Logo (${escapeHtml(getIndianBankById(item.bankLogoId).name)})">${getBankLogoMarkup(item.bankLogoId, 51)}</button>`
+                    : `<button type="button" class="card-bank-square-empty" data-quick-id="${item.id}" data-quick-focus="bank" onpointerdown="event.stopPropagation()" onclick="event.preventDefault(); event.stopPropagation(); window.openQuickBankNetworkModal && window.openQuickBankNetworkModal('${item.id}', 'bank')" title="Select Bank Logo">🏦</button>`}
+                </div>
               </div>
+            </div>
+            <div class="bank-card-meta-row">
               <div class="bank-card-mid">
                 <div class="bank-meta-pills">
                   ${feeBadgeHtml}
@@ -7822,20 +7847,6 @@
                   <span class="bank-perk-label">${feeChargedOnLabel}:</span>
                   <span class="bank-perk-val">${feeChargedOnVal}</span>
                 </button>` : ''}
-              </div>
-            </div>
-            <div class="bank-card-header-right">
-              <div class="card-top-right-row" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()">
-                <button type="button" class="card-eye-btn ${isRevealed ? 'revealed' : ''}" onclick="event.stopPropagation(); toggleReveal('${item.id}')" title="${isRevealed ? 'Hide Card Details' : 'Show Card Details'}" aria-label="${isRevealed ? 'Hide Card Details' : 'Show Card Details'}">
-                  ${isRevealed
-                    ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`
-                    : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`}
-                </button>
-                <div class="card-bank-square-wrap">
-                  ${getIndianBankById(item.bankLogoId)
-                    ? `<button type="button" class="card-bank-square-btn" data-quick-id="${item.id}" data-quick-focus="bank" onpointerdown="event.stopPropagation()" onclick="event.preventDefault(); event.stopPropagation(); window.openQuickBankNetworkModal && window.openQuickBankNetworkModal('${item.id}', 'bank')" title="Change Bank Logo (${escapeHtml(getIndianBankById(item.bankLogoId).name)})">${getBankLogoMarkup(item.bankLogoId, 51)}</button>`
-                    : `<button type="button" class="card-bank-square-empty" data-quick-id="${item.id}" data-quick-focus="bank" onpointerdown="event.stopPropagation()" onclick="event.preventDefault(); event.stopPropagation(); window.openQuickBankNetworkModal && window.openQuickBankNetworkModal('${item.id}', 'bank')" title="Select Bank Logo">🏦</button>`}
-                </div>
               </div>
               ${creditMidHtml}
             </div>
