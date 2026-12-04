@@ -1422,7 +1422,7 @@
       overflow: hidden;
       -webkit-touch-callout: none;
       border-radius: 18px;
-      padding: 12px 15px 11px;
+      padding: 12px 15px 12px;
       min-height: 228px;
       height: auto;
       box-sizing: border-box;
@@ -1470,7 +1470,7 @@
       display: flex;
       flex-direction: column;
       align-items: flex-start;
-      gap: 8px;
+      gap: 3px;
       flex: 1;
       min-width: 0;
     }
@@ -1532,7 +1532,7 @@
 
     .bank-card-slab .card-name-box {
       height: 38px;
-      padding: 2px 4px 2px 0;
+      padding: 2px 4px 2px 2px;
       border-radius: 8px;
       box-sizing: border-box;
       background: transparent !important;
@@ -1764,8 +1764,9 @@
       flex-direction: column;
       align-items: flex-start;
       justify-content: flex-start;
-      gap: 3px;
-      min-height: 24px;
+      gap: 2px;
+      min-height: 0;
+      padding-left: 3px;
     }
 
     .bank-fee-waiver-line {
@@ -1774,7 +1775,7 @@
       justify-content: flex-start;
       gap: 3px;
       max-width: 100%;
-      padding: 1px 4px;
+      padding: 1px 4px 1px 0;
       border-radius: 5px;
       border: 1px solid transparent;
       background: transparent;
@@ -1923,35 +1924,61 @@
     }
 
     .bank-card-bottom {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-rows: auto auto;
+      column-gap: 7px;
+      row-gap: 0;
+      align-items: end;
       padding-top: 2px;
-      min-height: 28px;
+      padding-left: 3px;
       flex-shrink: 0;
+    }
+
+    .bank-card-bottom > .bank-kind-pill {
+      grid-column: 1;
+      grid-row: 1;
+      align-self: end;
+      justify-self: center;
+      margin: 0;
+    }
+
+    .bank-card-bottom > .slab-network-btn {
+      grid-column: 1;
+      grid-row: 2;
+      align-self: end;
+      justify-self: center;
+      padding: 0;
+      margin: 0;
+      border: none;
+      line-height: 0;
+    }
+
+    .bank-card-bottom > .slab-network-btn:hover {
+      outline: 1px solid rgba(147, 197, 253, 0.75);
+      outline-offset: 1px;
+      border-color: transparent;
     }
 
     .slab-network-btn svg {
       display: block;
     }
 
-    .bank-card-bottom-left {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      flex: 1;
-      min-width: 0;
-    }
-
     .bank-card-perks {
+      grid-column: 2;
+      grid-row: 1 / -1;
+      align-self: end;
       display: flex;
       flex-direction: column;
-      justify-content: center;
+      justify-content: flex-end;
       gap: 1px;
       min-width: 0;
-      flex: 1;
       line-height: 1.22;
+    }
+
+    .bank-card-perks .bank-perk-line:last-child {
+      padding-bottom: 0;
+      margin-bottom: 0;
     }
 
     .bank-perk-line {
@@ -1995,8 +2022,11 @@
     }
 
     .bank-card-bottom-right {
+      grid-column: 3;
+      grid-row: 1 / -1;
+      align-self: end;
       display: inline-flex;
-      align-items: center;
+      align-items: flex-end;
       gap: 5px;
       flex-shrink: 0;
     }
@@ -2098,9 +2128,20 @@
 
     .bank-details-row {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 72px 54px;
-      gap: 7px;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: 12px;
       align-items: stretch;
+    }
+
+    .bank-details-row .bank-sub-field.compact {
+      justify-content: flex-end;
+      text-align: right;
+      padding-left: 4px;
+      padding-right: 0;
+    }
+
+    .bank-details-row .bank-sub-field.compact .card-field-info {
+      text-align: right;
     }
 
     .bank-billing-row {
@@ -2291,24 +2332,39 @@
     .card-kind-toggle {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 12px;
+      background: transparent;
+      border: 1px solid var(--border);
+      backdrop-filter: var(--slab-blur);
+      -webkit-backdrop-filter: var(--slab-blur);
     }
 
     .kind-choice-btn {
-      padding: 9px 12px;
-      border-radius: 10px;
-      background: var(--bg-slab-inner);
-      border: 1px solid var(--border);
-      font-size: 0.85rem;
+      padding: 9px 10px;
+      border-radius: 9px;
+      background: transparent;
+      border: 1px solid transparent;
+      font-size: 0.84rem;
       font-weight: 600;
       color: var(--text-secondary);
       text-align: center;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .kind-choice-btn:hover {
+      background: var(--bg-card-hover);
+      color: var(--text-primary);
     }
 
     .kind-choice-btn.active {
       background: var(--accent-soft);
-      border-color: rgba(96, 165, 250, 0.75);
-      color: #fff;
+      border-color: rgba(96, 165, 250, 0.72);
+      color: var(--text-primary);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 12px rgba(59, 130, 246, 0.18);
     }
 
     /* Color Swatches for Card Customization */
@@ -3922,6 +3978,355 @@
       background: rgba(16, 185, 129, 0.14);
     }
 
+  
+    /* Comprehensive Light Theme Parity Across All Slabs, Sub-Slabs, Modals & Controls */
+    html[data-theme="light"] select option {
+      background: #ffffff;
+      color: var(--text-primary);
+    }
+
+    html[data-theme="light"] input:focus,
+    html[data-theme="light"] select:focus,
+    html[data-theme="light"] textarea:focus {
+      background: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    html[data-theme="light"] .modal-backdrop {
+      background: rgba(15, 23, 42, 0.42);
+    }
+
+    html[data-theme="light"] .segment-strip-shell {
+      background: rgba(238, 242, 247, 0.88);
+    }
+
+    html[data-theme="light"] .top-icon-btn.fav-active {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(217, 119, 6, 0.5);
+      color: #b45309;
+    }
+
+    html[data-theme="light"] .top-icon-btn.filter-active {
+      background: var(--accent-soft);
+      border-color: rgba(37, 99, 235, 0.45);
+      color: #1d4ed8;
+    }
+
+    html[data-theme="light"] .top-icon-count,
+    html[data-theme="light"] .segment-tab-count {
+      background: rgba(226, 232, 240, 0.9);
+      color: var(--text-secondary);
+    }
+
+    html[data-theme="light"] .segment-tab.active .segment-tab-count {
+      background: rgba(37, 99, 235, 0.16);
+      border-color: rgba(37, 99, 235, 0.42);
+      color: #1d4ed8;
+    }
+
+    html[data-theme="light"] .segment-edit-btn {
+      background: rgba(226, 232, 240, 0.85);
+      color: var(--text-secondary);
+    }
+
+    html[data-theme="light"] .segment-add-btn {
+      background: rgba(37, 99, 235, 0.1);
+      border-color: rgba(37, 99, 235, 0.45);
+      color: #1d4ed8;
+    }
+
+    html[data-theme="light"] .segment-add-btn:hover {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    html[data-theme="light"] .filter-option-btn:hover,
+    html[data-theme="light"] .filter-sub-btn:hover,
+    html[data-theme="light"] .bottom-nav-item:hover {
+      background: rgba(15, 23, 42, 0.06);
+    }
+
+    html[data-theme="light"] .filter-option-btn.active {
+      background: var(--accent-soft);
+      border-color: rgba(37, 99, 235, 0.45);
+      color: #1d4ed8;
+    }
+
+    html[data-theme="light"] .filter-option-btn.active .filter-option-sub {
+      color: #2563eb;
+    }
+
+    html[data-theme="light"] .network-choice-btn,
+    html[data-theme="light"] .bank-logo-choice-btn,
+    html[data-theme="light"] .bg-mode-choice {
+      background: var(--bg-slab-inner);
+      color: var(--text-secondary);
+    }
+
+    html[data-theme="light"] .kind-choice-btn {
+      background: transparent;
+      color: var(--text-secondary);
+    }
+
+    html[data-theme="light"] .kind-choice-btn.active,
+    html[data-theme="light"] .network-choice-btn.active,
+    html[data-theme="light"] .bank-logo-choice-btn.active,
+    html[data-theme="light"] .bg-mode-choice.active {
+      background: var(--accent-soft);
+      border-color: rgba(37, 99, 235, 0.65);
+      color: #1d4ed8;
+    }
+
+    html[data-theme="light"] .card-name-box,
+    html[data-theme="light"] .card-mini-btn,
+    html[data-theme="light"] .note-action-btn {
+      background: rgba(241, 245, 249, 0.88);
+      color: var(--text-secondary);
+    }
+
+    html[data-theme="light"] .card-mini-btn:hover {
+      background: rgba(226, 232, 240, 0.95);
+      color: var(--text-primary);
+    }
+
+    html[data-theme="light"] .card-mini-btn.del-btn:hover,
+    html[data-theme="light"] .note-action-btn.cancel:hover {
+      color: #b91c1c;
+    }
+
+    html[data-theme="light"] .card-mini-btn.note-btn.has-note {
+      color: #1d4ed8;
+    }
+
+    html[data-theme="light"] .note-action-btn.save {
+      color: #047857;
+    }
+
+    html[data-theme="light"] .note-action-btn.save:hover {
+      color: #ffffff;
+    }
+
+    html[data-theme="light"] .inline-edit-input {
+      background: #ffffff;
+      color: var(--text-primary);
+    }
+
+    html[data-theme="light"] .title-style-preview {
+      background: rgba(241, 245, 249, 0.94);
+    }
+
+    html[data-theme="light"] .strength-bar-track {
+      background: rgba(203, 213, 225, 0.65);
+    }
+
+    html[data-theme="light"] .toast {
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--text-primary);
+    }
+
+    html[data-theme="light"] .crypto-badge,
+    html[data-theme="light"] .badge-success {
+      color: #047857;
+    }
+
+    html[data-theme="light"] .error-msg,
+    html[data-theme="light"] .badge-danger {
+      color: #b91c1c;
+    }
+
+    html[data-theme="light"] .badge-warning {
+      color: #b45309;
+    }
+
+    html[data-theme="light"] .bottom-nav-badge {
+      background: rgba(37, 99, 235, 0.14);
+      border-color: rgba(37, 99, 235, 0.35);
+      color: #1d4ed8;
+    }
+
+    html[data-theme="light"] .sort-pill {
+      color: #1d4ed8;
+    }
+
+    html[data-theme="light"] .color-swatch.active {
+      border-color: #0f172a;
+    }
+
+    html[data-theme="light"] .icon-btn:hover {
+      background: rgba(15, 23, 42, 0.08);
+    }
+
+    html[data-theme="light"] .vault-card.empty-bg-slab {
+      background: rgba(255, 255, 255, 0.45);
+    }
+
+
+    /* Custom Transparent Glassmorphic Slab Dropdown (Segment & Auto-Lock) */
+    .slab-select-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .autolock-bar-slab .slab-select-wrap {
+      width: auto;
+      min-width: 148px;
+      flex-shrink: 0;
+    }
+
+    .slab-dropdown-host-open {
+      position: relative;
+      z-index: 65 !important;
+    }
+
+    .slab-select-trigger {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: var(--bg-card);
+      backdrop-filter: var(--slab-blur);
+      -webkit-backdrop-filter: var(--slab-blur);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      text-align: left;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .autolock-bar-slab .slab-select-trigger {
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+    }
+
+    .slab-select-trigger:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-light);
+    }
+
+    .slab-select-wrap.open .slab-select-trigger {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .slab-select-trigger-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .slab-select-chevron {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      transition: transform 0.18s ease;
+      flex-shrink: 0;
+    }
+
+    .slab-select-wrap.open .slab-select-chevron {
+      transform: rotate(180deg);
+      color: var(--text-primary);
+    }
+
+    .slab-select-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      right: 0;
+      min-width: 170px;
+      max-height: 240px;
+      overflow-y: auto;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      padding: 6px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .autolock-bar-slab .slab-select-menu {
+      left: auto;
+      right: 0;
+      min-width: 168px;
+    }
+
+    .slab-select-option {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 11px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-align: left;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .slab-select-option:hover {
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-primary);
+    }
+
+    .slab-select-option.active {
+      background: var(--accent-soft);
+      border-color: rgba(96, 165, 250, 0.5);
+      color: #dbeafe;
+    }
+
+    .slab-select-check {
+      font-size: 0.84rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    html[data-theme="light"] .slab-select-trigger {
+      background: rgba(255, 255, 255, 0.72);
+    }
+
+    html[data-theme="light"] .slab-select-trigger:hover {
+      background: rgba(241, 245, 249, 0.92);
+    }
+
+    html[data-theme="light"] .slab-select-menu {
+      background: rgba(255, 255, 255, 0.82);
+      border-color: var(--border-light);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    }
+
+    html[data-theme="light"] .slab-select-option:hover {
+      background: rgba(15, 23, 42, 0.06);
+      color: var(--text-primary);
+    }
+
+    html[data-theme="light"] .slab-select-option.active {
+      background: var(--accent-soft);
+      border-color: rgba(37, 99, 235, 0.45);
+      color: #1d4ed8;
+    }
+
+    html[data-theme="light"] .bank-card-slab.empty-bg-slab {
+      background: rgba(241, 245, 249, 0.92);
+      border-color: var(--border-light);
+    }
+
   </style>
 </head>
 <body>
@@ -3937,8 +4342,8 @@
           </svg>
         </div>
         <div>
-          <div class="brand-title">Pocket Vault</div>
-          <div class="brand-subtitle" id="authSubtitle">Zero-knowledge local password manager</div>
+          <div class="brand-title" style="line-height: 1.15;">Pocket Vault</div>
+          <div class="brand-subtitle hidden" id="authSubtitle"></div>
         </div>
       </div>
 
@@ -4129,11 +4534,11 @@
                   <span id="checkKindAll">✓</span>
                 </button>
                 <button type="button" id="cardKindOptCredit" class="filter-option-btn" onclick="setCardKindFilter('Credit Card')">
-                  <span>Credit Card</span>
+                  <span>Credit</span>
                   <span id="checkKindCredit"></span>
                 </button>
                 <button type="button" id="cardKindOptDebit" class="filter-option-btn" onclick="setCardKindFilter('Debit Card')">
-                  <span>Debit Card</span>
+                  <span>Debit</span>
                   <span id="checkKindDebit"></span>
                 </button>
               </div>
@@ -4266,14 +4671,21 @@
           <button type="button" class="theme-choice-btn" data-theme-opt="system" onclick="setAppTheme('system')">💻 System Default</button>
         </div>
 
-        <div class="autolock-bar-slab">
-          <label class="autolock-bar-label" for="autoLockSelect">Auto-Lock Timer</label>
-          <select id="autoLockSelect" onchange="updateAutoLockSetting()">
+        <div class="autolock-bar-slab" id="autoLockBarSlab">
+          <label class="autolock-bar-label" for="autoLockTrigger">Auto-Lock Timer</label>
+          <select id="autoLockSelect" class="hidden" onchange="updateAutoLockSetting()">
             <option value="1">1 minute</option>
             <option value="5" selected>5 minutes</option>
             <option value="15">15 minutes</option>
             <option value="0">Never</option>
           </select>
+          <div id="autoLockWrap" class="slab-select-wrap">
+            <button type="button" id="autoLockTrigger" class="slab-select-trigger" onclick="toggleSlabSelect(event, 'autoLockWrap', 'autoLockBarSlab')" aria-haspopup="listbox" aria-expanded="false">
+              <span id="autoLockLabel" class="slab-select-trigger-text">5 minutes</span>
+              <span class="slab-select-chevron">▾</span>
+            </button>
+            <div id="autoLockMenu" class="slab-select-menu hidden" role="listbox"></div>
+          </div>
         </div>
 
         <!-- CHANGE MASTER PASSWORD BAR SLAB -->
@@ -4459,9 +4871,16 @@
           </div>
         </div>
         <input type="hidden" id="itemId" />
-        <div class="form-group">
-          <label class="form-label" for="itemCategory">Segment</label>
-          <select id="itemCategory" onchange="syncItemModalFields()"></select>
+        <div class="form-group" id="itemCategoryGroup">
+          <label class="form-label" for="itemCategoryTrigger">Segment</label>
+          <select id="itemCategory" class="hidden" onchange="syncItemModalFields()"></select>
+          <div id="itemCategoryWrap" class="slab-select-wrap">
+            <button type="button" id="itemCategoryTrigger" class="slab-select-trigger" onclick="toggleSlabSelect(event, 'itemCategoryWrap', 'itemCategoryGroup')" aria-haspopup="listbox" aria-expanded="false">
+              <span id="itemCategoryLabel" class="slab-select-trigger-text">🌐 Logins</span>
+              <span class="slab-select-chevron">▾</span>
+            </button>
+            <div id="itemCategoryMenu" class="slab-select-menu hidden" role="listbox"></div>
+          </div>
         </div>
         <div class="form-group">
           <label class="form-label" id="itemTitleLabel" for="itemTitle">Title *</label>
@@ -4498,8 +4917,8 @@
             <label class="form-label">Card Category</label>
             <input type="hidden" id="cardKindInput" value="Credit Card" />
             <div class="card-kind-toggle">
-              <button type="button" id="kindBtnCredit" class="kind-choice-btn active" onclick="selectCardKind('Credit Card')">Credit Card</button>
-              <button type="button" id="kindBtnDebit" class="kind-choice-btn" onclick="selectCardKind('Debit Card')">Debit Card</button>
+              <button type="button" id="kindBtnCredit" class="kind-choice-btn active" onclick="selectCardKind('Credit Card')">Credit</button>
+              <button type="button" id="kindBtnDebit" class="kind-choice-btn" onclick="selectCardKind('Debit Card')">Debit</button>
             </div>
           </div>
 
@@ -4569,22 +4988,33 @@
             </div>
           </div>
 
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-            <div class="form-group">
-              <label class="form-label">Fee Type</label>
-              <input type="hidden" id="cardFeeTypeInput" value="Free" />
-              <div class="card-kind-toggle">
-                <button type="button" id="feeBtnLtf" class="kind-choice-btn active" onclick="selectCardFeeType('Free')">Free</button>
-                <button type="button" id="feeBtnAnnual" class="kind-choice-btn" onclick="selectCardFeeType('Annual')">Annual Fee</button>
+          <div class="form-group">
+            <label class="form-label">Fee Type</label>
+            <input type="hidden" id="cardFeeTypeInput" value="Free" />
+            <div class="card-kind-toggle">
+              <button type="button" id="feeBtnLtf" class="kind-choice-btn active" onclick="selectCardFeeType('Free')">Free</button>
+              <button type="button" id="feeBtnAnnual" class="kind-choice-btn" onclick="selectCardFeeType('Annual')">Annual Fee with GST</button>
+            </div>
+          </div>
+
+          <div id="annualChargeFieldWrap" style="display: none;">
+            <div style="display: grid; grid-template-columns: 1.35fr 0.85fr; gap: 10px;">
+              <div class="form-group">
+                <label class="form-label" for="cardAnnualChargeInput">Annual Fee Amount</label>
+                <div class="rupee-input-wrap">
+                  <span class="rupee-prefix" aria-hidden="true">₹</span>
+                  <input type="text" id="cardAnnualChargeInput" inputmode="decimal" maxlength="14" placeholder="999" autocomplete="off" oninput="sanitizeRupeeInput(this); syncModalGstTotalPreview();" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="cardGstPercentInput">GST (%)</label>
+                <div class="rupee-input-wrap">
+                  <input type="text" id="cardGstPercentInput" inputmode="decimal" maxlength="6" placeholder="18" value="18" autocomplete="off" oninput="this.value = this.value.replace(/[^\d.]/g, ''); syncModalGstTotalPreview();" />
+                  <span class="rupee-prefix" style="border-right:none; border-left:1px solid var(--border);" aria-hidden="true">%</span>
+                </div>
               </div>
             </div>
-            <div class="form-group" id="annualChargeFieldWrap" style="display: none;">
-              <label class="form-label" for="cardAnnualChargeInput">Annual Fee Amount</label>
-              <div class="rupee-input-wrap">
-                <span class="rupee-prefix" aria-hidden="true">₹</span>
-                <input type="text" id="cardAnnualChargeInput" inputmode="decimal" maxlength="14" placeholder="999" autocomplete="off" oninput="sanitizeRupeeInput(this)" />
-              </div>
-            </div>
+            <div id="modalGstTotalPreview" style="font-size: 0.76rem; color: var(--text-secondary); margin: -10px 0 12px 2px;">Annual Fee with GST: —</div>
           </div>
 
           <div id="feeWaiverFieldWrap" style="display: none; grid-template-columns: 1fr 1fr; gap: 10px;">
@@ -4639,7 +5069,7 @@
           </div>
           <div id="modalDraftBgSummary" style="margin-top: 7px; font-size: 0.76rem; color: var(--text-secondary); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
             <span id="modalDraftBgLabel">Default slab background</span>
-            <button type="button" id="modalConfigureSolidBgBtn" class="btn-sm hidden" style="color:#93c5fd; padding:2px 8px; border:1px solid var(--border-light); border-radius:7px;" onclick="openSolidBgColorPicker(true)">🎨 Pick Colour</button>
+            <button type="button" id="modalConfigureSolidBgBtn" class="btn-sm hidden" style="color:var(--accent); padding:2px 8px; border:1px solid var(--border-light); border-radius:7px;" onclick="openSolidBgColorPicker(true)">🎨 Pick Colour</button>
           </div>
           <input type="file" id="modalCardBgPhotoInput" accept="image/*" class="hidden" onchange="handleModalDraftPhotoSelected(event)" />
           <div id="modalDraftPhotoPreviewWrap" class="card-photo-preview-wrap hidden">
@@ -4861,23 +5291,29 @@
         </div>
 
         <div id="ctKindSelectWrap" class="form-group hidden">
-          <label class="form-label" for="ctKindSelect">Card Category</label>
-          <select id="ctKindSelect" onchange="syncCardTextPreview()">
-            <option value="Credit Card">Credit Card</option>
-            <option value="Debit Card">Debit Card</option>
-          </select>
+          <label class="form-label">Card Category</label>
+          <input type="hidden" id="ctKindSelect" value="Credit Card" />
+          <div class="card-kind-toggle">
+            <button type="button" id="ctKindBtnCredit" class="kind-choice-btn active" onclick="selectCtCardKind('Credit Card')">Credit</button>
+            <button type="button" id="ctKindBtnDebit" class="kind-choice-btn" onclick="selectCtCardKind('Debit Card')">Debit</button>
+          </div>
         </div>
 
         <div id="ctFeeWrap" class="form-group hidden">
-          <label class="form-label" for="ctFeeTypeSelect">Card Fee</label>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-            <select id="ctFeeTypeSelect" onchange="syncCardTextFeeUi()">
-              <option value="Free">Free</option>
-              <option value="Annual">Annual Fee</option>
-            </select>
+          <label class="form-label">Card Fee</label>
+          <input type="hidden" id="ctFeeTypeSelect" value="Free" />
+          <div class="card-kind-toggle" style="margin-bottom: 10px;">
+            <button type="button" id="ctFeeBtnFree" class="kind-choice-btn active" onclick="selectCtFeeType('Free')">Free</button>
+            <button type="button" id="ctFeeBtnAnnual" class="kind-choice-btn" onclick="selectCtFeeType('Annual')">Annual Fee with GST</button>
+          </div>
+          <div id="ctFeeAmountRow" style="display: grid; grid-template-columns: 1.35fr 0.85fr; gap: 8px;">
             <div id="ctRupeeInputWrap" class="rupee-input-wrap">
               <span class="rupee-prefix" aria-hidden="true">₹</span>
               <input type="text" id="ctFeeChargeInput" inputmode="decimal" maxlength="14" placeholder="999" oninput="sanitizeRupeeInput(this); syncCardTextPreview();" />
+            </div>
+            <div id="ctGstInputWrap" class="rupee-input-wrap">
+              <input type="text" id="ctFeeGstInput" inputmode="decimal" maxlength="6" placeholder="18" value="18" oninput="this.value = this.value.replace(/[^\d.]/g, ''); syncCardTextPreview();" />
+              <span class="rupee-prefix" style="border-right:none; border-left:1px solid var(--border); padding:0 7px;" aria-hidden="true">%</span>
             </div>
           </div>
         </div>
@@ -4936,14 +5372,7 @@
       </div>
 
       <div id="quickNetworkSection" class="form-group">
-        <label class="form-label" for="quickNetworkSelect">Select Card Network</label>
-        <select id="quickNetworkSelect" onchange="pickQuickIdentityNetwork(this.value)" style="margin-bottom: 8px;">
-          <option value="Visa">Visa</option>
-          <option value="Mastercard">Mastercard</option>
-          <option value="Amex">Amex</option>
-          <option value="Diners Club">Diners Club</option>
-          <option value="RuPay">RuPay</option>
-        </select>
+        <label class="form-label">Select Card Network</label>
         <div id="quickNetworkChoiceRow" class="network-selector-grid"></div>
       </div>
 
@@ -5301,7 +5730,7 @@
           syncQuickIdentityPreview();
           if (derivedKey) {
             renderAll();
-            if (!isFavoritesMode) goToSegment(currentSegmentIndex, false);
+            goToSegment(currentSegmentIndex, false);
           }
         }
       } catch {}
@@ -5613,7 +6042,7 @@
 
         if (derivedKey) {
           renderAll();
-          if (!isFavoritesMode) goToSegment(currentSegmentIndex, false);
+          goToSegment(currentSegmentIndex, false);
         }
 
         if (updatedCount > 0) {
@@ -6245,13 +6674,15 @@
       if (existing) {
         setupForm.classList.add('hidden');
         unlockForm.classList.remove('hidden');
-        subtitle.textContent = 'Enter your master password to decrypt your vault';
+        subtitle.textContent = '';
+        subtitle.classList.add('hidden');
         document.getElementById('unlockPassword').value = '';
         setTimeout(() => document.getElementById('unlockPassword').focus(), 50);
       } else {
         unlockForm.classList.add('hidden');
         setupForm.classList.remove('hidden');
         subtitle.textContent = 'Create a master password to initialize your local vault';
+        subtitle.classList.remove('hidden');
         document.getElementById('setupPassword').value = '';
         document.getElementById('setupConfirm').value = '';
       }
@@ -6456,6 +6887,7 @@
         lastGDriveSyncAt = 0;
       }
       document.getElementById('autoLockSelect').value = String(autoLockMinutes);
+      renderAutoLockDropdown();
       const cidEl = document.getElementById('gdriveClientIdInput');
       const offPathEl = document.getElementById('offlineFolderPathInput');
       const gdPathEl = document.getElementById('gdriveFolderPathInput');
@@ -6490,7 +6922,7 @@
     }
 
     function getCurrentPageKey() {
-      return isFavoritesMode ? 'favorites' : getActiveSegment().id;
+      return getActiveSegment().id;
     }
 
     function getSortModeForPage(pageKey) {
@@ -6536,6 +6968,14 @@
       updateFilterContextUI();
     }
 
+    function updateTopFavCount() {
+      const seg = getActiveSegment();
+      const el = document.getElementById('topFavCount');
+      if (!el || !seg) return;
+      const favCount = getItemsForSegment(seg, '', true, false).filter(i => i.favorite).length;
+      el.textContent = favCount;
+    }
+
     function updateVaultDisplayMode() {
       const favBtn = document.getElementById('topFavBtn');
       const pager = document.getElementById('segmentPagesViewport');
@@ -6543,39 +6983,24 @@
       const dots = document.getElementById('pageIndicatorDots');
 
       favBtn.classList.toggle('fav-active', isFavoritesMode);
-
-      if (isFavoritesMode) {
-        pager.classList.add('hidden');
-        dots.classList.add('hidden');
-        favWrap.classList.remove('hidden');
-        renderFavoritesPage();
-      } else {
-        favWrap.classList.add('hidden');
-        pager.classList.remove('hidden');
-        dots.classList.remove('hidden');
-        renderSegmentPages();
-        setTimeout(() => goToSegment(currentSegmentIndex, false), 15);
-      }
+      if (favWrap) favWrap.classList.add('hidden');
+      if (pager) pager.classList.remove('hidden');
+      if (dots) dots.classList.remove('hidden');
+      renderSegmentSlider();
+      renderSegmentPages();
+      updateTopFavCount();
+      setTimeout(() => goToSegment(currentSegmentIndex, false), 15);
       updateActiveSegmentVisuals();
     }
 
     function getCurrentPageBaseData(query = '') {
-      if (isFavoritesMode) {
-        const items = vaultItems.filter(item => {
-          if (!item.favorite) return false;
-          return matchesSearchQuery(item, query);
-        });
-        return {
-          label: '⭐ Favorites',
-          items
-        };
-      }
       const seg = getActiveSegment();
-      const items = getItemsForSegment(seg, query, true);
-      const isCardSeg = !isFavoritesMode && (seg.type === 'cards' || seg.id === 'cards');
+      const items = getItemsForSegment(seg, query, true, true);
+      const isCardSeg = !!(seg && (seg.type === 'cards' || seg.id === 'cards'));
       const kindSuffix = isCardSeg && cardKindFilter !== 'all' ? ` · ${cardKindFilter}` : '';
+      const favSuffix = isFavoritesMode ? ' · ⭐ Favorites' : '';
       return {
-        label: `${seg.icon} ${seg.name}${kindSuffix}`,
+        label: `${seg.icon} ${seg.name}${kindSuffix}${favSuffix}`,
         items,
         isCardSeg
       };
@@ -6583,9 +7008,8 @@
 
     function getCardAnnualFeeNumeric(item) {
       if ((item.cardFeeType || 'Free') !== 'Annual') return 0;
-      const cleaned = stripRupeeAmount(item.cardAnnualCharge || '').replace(/,/g, '');
-      const num = parseFloat(cleaned);
-      return Number.isFinite(num) ? num : Number.MAX_SAFE_INTEGER;
+      const total = calculateAnnualFeeWithGst(item.cardAnnualCharge, item.cardGstPercent);
+      return total !== null ? total : Number.MAX_SAFE_INTEGER;
     }
 
     function getCardLoungeNumeric(item) {
@@ -6790,12 +7214,8 @@
       pageSortModes[pageKey] = chosen;
       saveSettings();
       updateFilterContextUI();
-      if (isFavoritesMode) {
-        renderFavoritesPage();
-      } else {
-        renderSegmentPages();
-        goToSegment(currentSegmentIndex, false);
-      }
+      renderSegmentPages();
+      goToSegment(currentSegmentIndex, false);
       closeFilterPopover();
       const labels = {
         name: 'by Name',
@@ -6849,11 +7269,8 @@
       if (currentView !== 'vault') {
         switchView('vault');
       } else {
-        if (isFavoritesMode) renderFavoritesPage();
-        else {
-          renderSegmentPages();
-          goToSegment(currentSegmentIndex, false);
-        }
+        renderSegmentPages();
+        goToSegment(currentSegmentIndex, false);
         updateFilterContextUI();
       }
     });
@@ -6875,9 +7292,10 @@
       );
     }
 
-    function getItemsForSegment(seg, query = '', applyCardKind = true) {
+    function getItemsForSegment(seg, query = '', applyCardKind = true, applyFavFilter = false) {
       return vaultItems.filter(item => {
         if (item.category !== seg.id) return false;
+        if (applyFavFilter && isFavoritesMode && !item.favorite) return false;
         if (applyCardKind && (seg.type === 'cards' || seg.id === 'cards') && cardKindFilter !== 'all') {
           if ((item.cardKind || 'Credit Card') !== cardKindFilter) return false;
         }
@@ -7071,8 +7489,8 @@
       const dots = document.getElementById('pageIndicatorDots');
 
       slider.innerHTML = vaultSegments.map((seg, idx) => {
-        const count = getItemsForSegment(seg).length;
-        const isActive = !isFavoritesMode && idx === currentSegmentIndex;
+        const count = getItemsForSegment(seg, '', true, true).length;
+        const isActive = idx === currentSegmentIndex;
         const countBadgeHtml = `<span class="segment-tab-count">${count}</span>`;
         return `
           <div class="segment-tab ${isActive ? 'active' : ''}" data-seg-index="${idx}" data-seg-id="${escapeHtml(seg.id)}"
@@ -7101,7 +7519,7 @@
         event.stopPropagation();
         return;
       }
-      if (!isFavoritesMode && idx === currentSegmentIndex) {
+      if (idx === currentSegmentIndex) {
         openSegmentModal(event, segId);
       } else {
         selectSegmentPage(idx);
@@ -7109,37 +7527,29 @@
     }
 
     function selectSegmentPage(idx) {
-      if (isFavoritesMode) {
-        isFavoritesMode = false;
-        currentSegmentIndex = Math.max(0, Math.min(vaultSegments.length - 1, idx));
-        updateVaultDisplayMode();
-        updateFilterContextUI();
-      } else {
-        goToSegment(idx, true);
-      }
+      goToSegment(idx, true);
     }
 
     function updateActiveSegmentVisuals() {
       const tabs = document.querySelectorAll('.segment-tab');
       tabs.forEach((tab, idx) => {
-        tab.classList.toggle('active', !isFavoritesMode && idx === currentSegmentIndex);
+        tab.classList.toggle('active', idx === currentSegmentIndex);
       });
-      if (!isFavoritesMode) {
-        const activeTab = tabs[currentSegmentIndex];
-        if (activeTab) {
-          activeTab.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-        }
+      const activeTab = tabs[currentSegmentIndex];
+      if (activeTab) {
+        activeTab.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
       }
       document.querySelectorAll('.page-dot').forEach((dot, idx) => {
         dot.classList.toggle('active', idx === currentSegmentIndex);
       });
+      updateTopFavCount();
     }
 
     function goToSegment(index, smooth = true) {
       const clamped = Math.max(0, Math.min(vaultSegments.length - 1, index));
       currentSegmentIndex = clamped;
       const viewport = document.getElementById('segmentPagesViewport');
-      if (viewport && !isFavoritesMode) {
+      if (viewport) {
         isProgrammaticScroll = true;
         viewport.scrollTo({
           left: clamped * viewport.clientWidth,
@@ -7155,17 +7565,13 @@
     }
 
     function stepSegment(delta) {
-      if (isFavoritesMode) {
-        selectSegmentPage(currentSegmentIndex);
-        return;
-      }
       goToSegment(currentSegmentIndex + delta, true);
     }
 
     // Sync top sliding segment bar + filter base data when user swipes horizontally between pages
     const pagesViewport = document.getElementById('segmentPagesViewport');
     pagesViewport.addEventListener('scroll', () => {
-      if (isProgrammaticScroll || isFavoritesMode) return;
+      if (isProgrammaticScroll) return;
       const width = pagesViewport.clientWidth || 1;
       const idx = Math.round(pagesViewport.scrollLeft / width);
       if (idx !== currentSegmentIndex && idx >= 0 && idx < vaultSegments.length) {
@@ -7176,7 +7582,7 @@
     }, { passive: true });
 
     window.addEventListener('resize', () => {
-      if (currentView === 'vault' && derivedKey && !isFavoritesMode) {
+      if (currentView === 'vault' && derivedKey) {
         goToSegment(currentSegmentIndex, false);
       }
     });
@@ -7199,13 +7605,50 @@
 
     window.sanitizeRupeeInput = sanitizeRupeeInput;
 
+    function getCardGstPercent(item) {
+      if (item && item.cardGstPercent !== undefined && item.cardGstPercent !== null && String(item.cardGstPercent).trim() !== '') {
+        const n = parseFloat(String(item.cardGstPercent).replace(/[^\d.]/g, ''));
+        if (Number.isFinite(n) && n >= 0) return n;
+      }
+      return 18;
+    }
+
+    function calculateAnnualFeeWithGst(baseRaw, gstRaw) {
+      const clean = stripRupeeAmount(baseRaw || '').replace(/,/g, '');
+      const base = parseFloat(clean);
+      if (!Number.isFinite(base)) return null;
+      const gstStr = (gstRaw !== undefined && gstRaw !== null) ? String(gstRaw).replace(/[^\d.]/g, '').trim() : '';
+      const parsedGst = gstStr === '' ? 18 : parseFloat(gstStr);
+      const pct = Number.isFinite(parsedGst) && parsedGst >= 0 ? parsedGst : 18;
+      const total = base * (1 + pct / 100);
+      return Math.round(total * 100) / 100;
+    }
+
+    function formatRupeeNumber(num) {
+      if (!Number.isFinite(num)) return '';
+      return Number.isInteger(num) ? String(num) : String(Number(num.toFixed(2)));
+    }
+
     function formatCardFeeLabel(item) {
       if ((item.cardFeeType || 'Free') === 'Annual') {
-        const amt = stripRupeeAmount(item.cardAnnualCharge);
-        return amt ? `Annual Fee ₹${amt}` : 'Annual Fee';
+        const total = calculateAnnualFeeWithGst(item.cardAnnualCharge, item.cardGstPercent);
+        return total !== null ? `Annual Fee with GST: ₹${formatRupeeNumber(total)}` : 'Annual Fee with GST:';
       }
       return 'Free';
     }
+
+    function syncModalGstTotalPreview() {
+      const el = document.getElementById('modalGstTotalPreview');
+      if (!el) return;
+      const baseVal = document.getElementById('cardAnnualChargeInput')?.value || '';
+      const gstVal = document.getElementById('cardGstPercentInput')?.value;
+      const total = calculateAnnualFeeWithGst(baseVal, gstVal);
+      const gstShown = (gstVal !== undefined && String(gstVal).trim() !== '') ? String(gstVal).trim() : '18';
+      el.textContent = total !== null
+        ? `Annual Fee with GST (${gstShown}%): ₹${formatRupeeNumber(total)}`
+        : 'Annual Fee with GST: —';
+    }
+    window.syncModalGstTotalPreview = syncModalGstTotalPreview;
 
     const CARD_TEXT_DEFAULTS = {
       title: { label: 'Card Name', size: 15, color: '#f8fafc' },
@@ -7351,7 +7794,8 @@
         slabBgStyle = `--solid-bg-color: ${item.solidBgColor}; background: ${item.solidBgColor}; border-color: rgba(255, 255, 255, 0.28);`;
         slabExtraClass = 'solid-bg-slab';
       } else if (isEmpty) {
-        slabBgStyle = `background: rgba(15, 23, 42, 0.22); border-color: var(--border);`;
+        slabExtraClass = 'empty-bg-slab';
+        slabBgStyle = '';
       }
 
       return `
@@ -7367,7 +7811,6 @@
               </div>
               <div class="bank-card-mid">
                 <div class="bank-meta-pills">
-                  <span class="bank-kind-pill" onclick="openCardTextEditor(event, '${item.id}', 'cardKind')" title="Click to edit card type, font size & colour" style="font-size: ${stKind.size}px; color: ${escapeHtml(stKind.color)};">${escapeHtml(kind)}</span>
                   ${feeBadgeHtml}
                 </div>
                 ${feeType === 'Annual' ? `
@@ -7429,21 +7872,19 @@
             </div>
           </div>
 
-          <div class="bank-card-bottom">
-            <div class="bank-card-bottom-left" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()">
-              <button type="button" class="slab-network-btn" data-quick-id="${item.id}" data-quick-focus="network" onpointerdown="event.stopPropagation()" onclick="event.preventDefault(); event.stopPropagation(); window.openQuickBankNetworkModal && window.openQuickBankNetworkModal('${item.id}', 'network')" title="Change Card Network (${escapeHtml(network)})">${getNetworkLogoSvg(network, true)}</button>
-              <div class="bank-card-perks">
-                <button type="button" class="bank-perk-line" onpointerdown="event.stopPropagation()" onclick="openCardTextEditor(event, '${item.id}', 'cardLoungeQuarter')" title="Click to edit text, value, font size & colour" style="font-size: ${stLounge.size}px; color: ${escapeHtml(stLounge.color)};">
-                  <span class="bank-perk-label">${loungeLabel}:</span>
-                  <span class="bank-perk-val">${loungeVal}</span>
-                </button>
-                ${!isLoungeZero ? `
-                <button type="button" class="bank-perk-line" onpointerdown="event.stopPropagation()" onclick="openCardTextEditor(event, '${item.id}', 'cardSpendCriteria')" title="Click to edit text, amount, font size & colour" style="font-size: ${stSpend.size}px; color: ${escapeHtml(stSpend.color)};">
-                  <span class="bank-perk-label">${spendLabel}:</span>
-                  <span class="bank-perk-val">${spendVal}</span>
-                </button>` : ''}
-              </div>
-            </div>
+          <div class="bank-card-bottom" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()">
+            <button type="button" class="slab-network-btn" data-quick-id="${item.id}" data-quick-focus="network" onpointerdown="event.stopPropagation()" onclick="event.preventDefault(); event.stopPropagation(); window.openQuickBankNetworkModal && window.openQuickBankNetworkModal('${item.id}', 'network')" title="Change Card Network (${escapeHtml(network)})">${getNetworkLogoSvg(network, true)}</button>
+            ${!isLoungeZero ? `
+            <div class="bank-card-perks">
+              <button type="button" class="bank-perk-line" onpointerdown="event.stopPropagation()" onclick="openCardTextEditor(event, '${item.id}', 'cardLoungeQuarter')" title="Click to edit text, value, font size & colour" style="font-size: ${stLounge.size}px; color: ${escapeHtml(stLounge.color)};">
+                <span class="bank-perk-label">${loungeLabel}:</span>
+                <span class="bank-perk-val">${loungeVal}</span>
+              </button>
+              <button type="button" class="bank-perk-line" onpointerdown="event.stopPropagation()" onclick="openCardTextEditor(event, '${item.id}', 'cardSpendCriteria')" title="Click to edit text, amount, font size & colour" style="font-size: ${stSpend.size}px; color: ${escapeHtml(stSpend.color)};">
+                <span class="bank-perk-label">${spendLabel}:</span>
+                <span class="bank-perk-val">${spendVal}</span>
+              </button>
+            </div>` : '<div class="bank-card-perks"></div>'}
             <div class="bank-card-bottom-right" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()">
               <button type="button" class="card-mini-btn note-btn ${hasNote ? 'has-note' : ''}" onclick="openNoteModal('${item.id}')" title="${hasNote ? 'View / Edit Note' : 'Add Note'}">📝</button>
               <button type="button" class="card-mini-btn del-btn" onclick="deleteItem('${item.id}')" title="Delete Card">🗑️</button>
@@ -7451,6 +7892,7 @@
                 <svg viewBox="0 0 24 24" fill="${item.favorite ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
               </button>
             </div>
+            <span class="bank-kind-pill" onclick="openCardTextEditor(event, '${item.id}', 'cardKind')" title="Click to edit card type, font size & colour" style="font-size: ${stKind.size}px; color: ${escapeHtml(stKind.color)};">${isCredit ? 'Credit' : 'Debit'}</span>
           </div>
 
         </div>
@@ -7465,7 +7907,7 @@
       item.updatedAt = Date.now();
       await encryptAndSaveVault();
       renderAll();
-      if (!isFavoritesMode) goToSegment(currentSegmentIndex, false);
+      goToSegment(currentSegmentIndex, false);
       showToast(`Card network set to ${item.cardNetwork}`);
     }
 
@@ -7476,7 +7918,7 @@
       item.updatedAt = Date.now();
       await encryptAndSaveVault();
       renderAll();
-      if (!isFavoritesMode) goToSegment(currentSegmentIndex, false);
+      goToSegment(currentSegmentIndex, false);
       showToast(`Switched to ${item.cardKind}`);
     }
 
@@ -7515,7 +7957,8 @@
         slabBgStyle = `--solid-bg-color: ${item.solidBgColor}; background: ${item.solidBgColor}; border-color: rgba(255, 255, 255, 0.28);`;
         slabExtraClass = 'solid-bg-slab';
       } else if (isEmpty) {
-        slabBgStyle = `background: rgba(15, 23, 42, 0.16);`;
+        slabExtraClass = 'empty-bg-slab';
+        slabBgStyle = '';
       }
 
       return `
@@ -7579,16 +8022,23 @@
       const viewport = document.getElementById('segmentPagesViewport');
 
       viewport.innerHTML = vaultSegments.map((seg, idx) => {
-        const sortLabel = getSortModeForPage(seg.id) === 'name' ? 'By Name' : 'By Modifications';
-        const items = sortItems(getItemsForSegment(seg, query), seg.id);
+        const items = sortItems(getItemsForSegment(seg, query, true, true), seg.id);
         const cardsHtml = items.length === 0
-          ? `
-            <div class="empty-state" style="grid-column: 1 / -1;">
-              <p style="font-size: 1.05rem; font-weight: 600; color: var(--text-primary); margin-bottom: 6px;">No items in ${escapeHtml(seg.name)}</p>
-              <p style="margin-bottom: 16px;">Add a password to this segment or slide to another segment page.</p>
-              <button class="btn btn-primary" onclick="openItemModal(null, '${seg.id}')">+ Add to ${escapeHtml(seg.name)}</button>
-            </div>
-          `
+          ? (isFavoritesMode
+              ? `
+                <div class="empty-state" style="grid-column: 1 / -1;">
+                  <p style="font-size: 1.05rem; font-weight: 600; color: var(--text-primary); margin-bottom: 6px;">No favorite items in ${escapeHtml(seg.name)}</p>
+                  <p style="margin-bottom: 16px;">Tap the ☆ star on any item in ${escapeHtml(seg.name)} to pin it here.</p>
+                  <button class="btn btn-secondary" onclick="toggleFavoritesMode()">Show All in ${escapeHtml(seg.name)}</button>
+                </div>
+              `
+              : `
+                <div class="empty-state" style="grid-column: 1 / -1;">
+                  <p style="font-size: 1.05rem; font-weight: 600; color: var(--text-primary); margin-bottom: 6px;">No items in ${escapeHtml(seg.name)}</p>
+                  <p style="margin-bottom: 16px;">Add an item to this segment or slide to another segment page.</p>
+                  <button class="btn btn-primary" onclick="openItemModal(null, '${seg.id}')">+ Add to ${escapeHtml(seg.name)}</button>
+                </div>
+              `)
           : items.map(buildVaultCardHtml).join('');
 
         return `
@@ -7907,7 +8357,7 @@
       await encryptAndSaveVault();
       closeBgModeModal();
       renderAll();
-      if (!isFavoritesMode) goToSegment(currentSegmentIndex, false);
+      goToSegment(currentSegmentIndex, false);
       showToast(`Background set to Empty for "${targetItem.title}"`);
     }
 
@@ -8276,7 +8726,7 @@
       await encryptAndSaveVault();
       closeSolidBgColorModal();
       renderAll();
-      if (!isFavoritesMode) goToSegment(currentSegmentIndex, false);
+      goToSegment(currentSegmentIndex, false);
       showToast(isTwo ? `Two-colour gradient applied to "${targetItem.title}"` : `Solid colour applied to "${targetItem.title}"`);
     });
 
@@ -8363,7 +8813,7 @@
       await encryptAndSaveVault();
       closeCardActionModal();
       renderAll();
-      if (!isFavoritesMode) goToSegment(currentSegmentIndex, false);
+      goToSegment(currentSegmentIndex, false);
       showToast(`Pasted "${pasted.title}"`);
     }
 
@@ -8378,7 +8828,7 @@
       await encryptAndSaveVault();
       closeCardActionModal();
       renderAll();
-      if (!isFavoritesMode) goToSegment(currentSegmentIndex, false);
+      goToSegment(currentSegmentIndex, false);
       showToast(`Copied & pasted "${item.title}"`);
     }
 
@@ -8679,13 +9129,39 @@
       syncCardTextPreview();
     }
 
+    function selectCtCardKind(kind) {
+      const val = kind === 'Debit Card' ? 'Debit Card' : 'Credit Card';
+      const inp = document.getElementById('ctKindSelect');
+      if (inp) inp.value = val;
+      document.getElementById('ctKindBtnCredit')?.classList.toggle('active', val === 'Credit Card');
+      document.getElementById('ctKindBtnDebit')?.classList.toggle('active', val === 'Debit Card');
+      syncCardTextPreview();
+    }
+    window.selectCtCardKind = selectCtCardKind;
+
+    function selectCtFeeType(feeType) {
+      const val = feeType === 'Annual' ? 'Annual' : 'Free';
+      const inp = document.getElementById('ctFeeTypeSelect');
+      if (inp) inp.value = val;
+      syncCardTextFeeUi();
+    }
+    window.selectCtFeeType = selectCtFeeType;
+
     function syncCardTextFeeUi() {
       const feeType = document.getElementById('ctFeeTypeSelect')?.value || 'Free';
       const isAnnual = feeType === 'Annual';
+      document.getElementById('ctFeeBtnFree')?.classList.toggle('active', !isAnnual);
+      document.getElementById('ctFeeBtnAnnual')?.classList.toggle('active', isAnnual);
+      const amtRow = document.getElementById('ctFeeAmountRow');
+      if (amtRow) amtRow.style.display = isAnnual ? 'grid' : 'none';
       const chargeEl = document.getElementById('ctFeeChargeInput');
       const wrapEl = document.getElementById('ctRupeeInputWrap');
+      const gstEl = document.getElementById('ctFeeGstInput');
+      const gstWrapEl = document.getElementById('ctGstInputWrap');
       if (chargeEl) chargeEl.disabled = !isAnnual;
       if (wrapEl) wrapEl.classList.toggle('is-disabled', !isAnnual);
+      if (gstEl) gstEl.disabled = !isAnnual;
+      if (gstWrapEl) gstWrapEl.classList.toggle('is-disabled', !isAnnual);
       syncCardTextPreview();
     }
 
@@ -8720,11 +9196,13 @@
 
       let previewText = '';
       if (field === 'cardKind') {
-        previewText = document.getElementById('ctKindSelect')?.value || 'Credit Card';
+        previewText = (document.getElementById('ctKindSelect')?.value === 'Debit Card') ? 'Debit' : 'Credit';
       } else if (field === 'cardFee') {
         const ft = document.getElementById('ctFeeTypeSelect')?.value || 'Free';
         const ch = stripRupeeAmount(document.getElementById('ctFeeChargeInput')?.value || '');
-        previewText = ft === 'Annual' ? (ch ? `Annual Fee ₹${ch}` : 'Annual Fee') : 'Free';
+        const gst = document.getElementById('ctFeeGstInput')?.value;
+        const total = calculateAnnualFeeWithGst(ch, gst);
+        previewText = ft === 'Annual' ? (total !== null ? `Annual Fee with GST: ₹${formatRupeeNumber(total)}` : 'Annual Fee with GST:') : 'Free';
       } else if (field === 'cardSpendCriteria') {
         const lbl = (document.getElementById('ctPerkLabelInput')?.value || '').trim() || 'Spend Criteria/Quarter';
         const ch = stripRupeeAmount(document.getElementById('ctRupeeOnlyInput')?.value || '');
@@ -8800,10 +9278,12 @@
 
       const inp = document.getElementById('ctValueInput');
       if (field === 'cardKind') {
-        document.getElementById('ctKindSelect').value = item.cardKind || 'Credit Card';
+        selectCtCardKind(item.cardKind || 'Credit Card');
       } else if (field === 'cardFee') {
         document.getElementById('ctFeeTypeSelect').value = item.cardFeeType === 'Annual' ? 'Annual' : 'Free';
         document.getElementById('ctFeeChargeInput').value = stripRupeeAmount(item.cardAnnualCharge || '');
+        const gstInp = document.getElementById('ctFeeGstInput');
+        if (gstInp) gstInp.value = String(getCardGstPercent(item));
         syncCardTextFeeUi();
       } else if (isRupeeOnly) {
         const lbl = document.getElementById('ctRupeeOnlyLabel');
@@ -8856,7 +9336,7 @@
       item.updatedAt = Date.now();
       await encryptAndSaveVault();
       renderAll();
-      if (!isFavoritesMode) goToSegment(currentSegmentIndex, false);
+      goToSegment(currentSegmentIndex, false);
       showToast('Colour applied to all card texts');
     }
 
@@ -8890,8 +9370,10 @@
       } else if (field === 'cardFee') {
         const nextFeeType = document.getElementById('ctFeeTypeSelect')?.value === 'Annual' ? 'Annual' : 'Free';
         const cleanAmt = stripRupeeAmount(document.getElementById('ctFeeChargeInput')?.value || '');
+        const rawGst = (document.getElementById('ctFeeGstInput')?.value || '').replace(/[^\d.]/g, '').trim();
         item.cardFeeType = nextFeeType;
         item.cardAnnualCharge = nextFeeType === 'Annual' && cleanAmt ? `₹${cleanAmt}` : '';
+        item.cardGstPercent = nextFeeType === 'Annual' ? (rawGst === '' ? '18' : rawGst) : '';
       } else if (field === 'cardSpendCriteria') {
         const cleanAmt = stripRupeeAmount(document.getElementById('ctRupeeOnlyInput')?.value || '');
         const customLbl = (document.getElementById('ctPerkLabelInput')?.value || '').trim();
@@ -8950,7 +9432,7 @@
       await encryptAndSaveVault();
       closeCardTextEditor();
       renderAll();
-      if (!isFavoritesMode) goToSegment(currentSegmentIndex, false);
+      goToSegment(currentSegmentIndex, false);
       showToast('Card text updated');
     });
 
@@ -9169,7 +9651,7 @@
           }
         }
         renderAll();
-        if (!isFavoritesMode) goToSegment(currentSegmentIndex, false);
+        goToSegment(currentSegmentIndex, false);
       }
 
       input.addEventListener('click', (e) => e.stopPropagation());
@@ -9209,7 +9691,7 @@
       await encryptAndSaveVault();
       closeNoteModal();
       renderAll();
-      if (!isFavoritesMode) goToSegment(currentSegmentIndex, false);
+      goToSegment(currentSegmentIndex, false);
       showToast('Note saved');
     });
 
@@ -9242,7 +9724,7 @@
       await encryptAndSaveVault();
       closeCardStyleModal();
       renderAll();
-      if (!isFavoritesMode) goToSegment(currentSegmentIndex, false);
+      goToSegment(currentSegmentIndex, false);
       showToast(isCard ? 'Card name & style updated' : 'Password box updated');
     });
 
@@ -9299,7 +9781,7 @@
       await encryptAndSaveVault();
       closeSegmentModal();
       renderAll();
-      if (!isFavoritesMode) goToSegment(currentSegmentIndex, false);
+      goToSegment(currentSegmentIndex, false);
       showToast(`Segment "${seg.name}" deleted`);
     }
 
@@ -9319,7 +9801,7 @@
         await encryptAndSaveVault();
         closeSegmentModal();
         renderAll();
-        if (!isFavoritesMode) goToSegment(currentSegmentIndex, false);
+        goToSegment(currentSegmentIndex, false);
         showToast(`Segment updated to "${newIcon} ${newName}"`);
       } else {
         const newSeg = {
@@ -9345,9 +9827,117 @@
       vaultSegments = cloneDefaultSegments();
       await encryptAndSaveVault();
       renderAll();
-      if (!isFavoritesMode) goToSegment(currentSegmentIndex, false);
+      goToSegment(currentSegmentIndex, false);
       showToast('Default segments restored');
     }
+
+    const AUTO_LOCK_OPTIONS = [
+      { value: '1', label: '1 minute' },
+      { value: '5', label: '5 minutes' },
+      { value: '15', label: '15 minutes' },
+      { value: '0', label: 'Never' }
+    ];
+
+    function closeAllSlabSelects() {
+      document.querySelectorAll('.slab-select-wrap.open').forEach(w => {
+        w.classList.remove('open');
+        const trig = w.querySelector('.slab-select-trigger');
+        if (trig) trig.setAttribute('aria-expanded', 'false');
+        const menu = w.querySelector('.slab-select-menu');
+        if (menu) menu.classList.add('hidden');
+      });
+      document.querySelectorAll('.slab-dropdown-host-open').forEach(h => {
+        h.classList.remove('slab-dropdown-host-open');
+      });
+    }
+
+    function toggleSlabSelect(event, wrapId, hostId) {
+      if (event) event.stopPropagation();
+      const wrap = document.getElementById(wrapId);
+      if (!wrap) return;
+      const menu = wrap.querySelector('.slab-select-menu');
+      const trig = wrap.querySelector('.slab-select-trigger');
+      const host = hostId ? document.getElementById(hostId) : null;
+      const willOpen = !wrap.classList.contains('open');
+      closeAllSlabSelects();
+      if (willOpen) {
+        wrap.classList.add('open');
+        if (menu) menu.classList.remove('hidden');
+        if (trig) trig.setAttribute('aria-expanded', 'true');
+        if (host) host.classList.add('slab-dropdown-host-open');
+      }
+    }
+
+    function renderAutoLockDropdown() {
+      const sel = document.getElementById('autoLockSelect');
+      const val = sel ? String(sel.value) : String(autoLockMinutes);
+      const labelEl = document.getElementById('autoLockLabel');
+      const menuEl = document.getElementById('autoLockMenu');
+      const activeOpt = AUTO_LOCK_OPTIONS.find(o => o.value === val) || AUTO_LOCK_OPTIONS[1];
+      if (labelEl) labelEl.textContent = activeOpt.label;
+      if (menuEl) {
+        menuEl.innerHTML = AUTO_LOCK_OPTIONS.map(o => `
+          <button type="button" class="slab-select-option ${o.value === activeOpt.value ? 'active' : ''}" role="option" aria-selected="${o.value === activeOpt.value}" onclick="selectAutoLockOption('${o.value}')">
+            <span>${escapeHtml(o.label)}</span>
+            <span class="slab-select-check">${o.value === activeOpt.value ? '✓' : ''}</span>
+          </button>
+        `).join('');
+      }
+    }
+
+    function selectAutoLockOption(val) {
+      const sel = document.getElementById('autoLockSelect');
+      if (sel) sel.value = String(val);
+      renderAutoLockDropdown();
+      closeAllSlabSelects();
+      updateAutoLockSetting();
+    }
+
+    function renderCategorySlabDropdown() {
+      const select = document.getElementById('itemCategory');
+      const labelEl = document.getElementById('itemCategoryLabel');
+      const menuEl = document.getElementById('itemCategoryMenu');
+      if (!select) return;
+      const currentVal = select.value || (vaultSegments[0] ? vaultSegments[0].id : '');
+      const currentSeg = vaultSegments.find(s => s.id === currentVal) || vaultSegments[0];
+      if (labelEl && currentSeg) {
+        labelEl.textContent = `${currentSeg.icon} ${currentSeg.name}`;
+      }
+      if (menuEl) {
+        menuEl.innerHTML = vaultSegments.map(s => {
+          const isAct = s.id === currentVal;
+          return `
+            <button type="button" class="slab-select-option ${isAct ? 'active' : ''}" role="option" aria-selected="${isAct}" onclick="selectCategoryOption('${escapeHtml(s.id)}')">
+              <span>${escapeHtml(s.icon)} ${escapeHtml(s.name)}</span>
+              <span class="slab-select-check">${isAct ? '✓' : ''}</span>
+            </button>
+          `;
+        }).join('');
+      }
+    }
+
+    function selectCategoryOption(segId) {
+      const select = document.getElementById('itemCategory');
+      if (select) select.value = segId;
+      renderCategorySlabDropdown();
+      closeAllSlabSelects();
+      syncItemModalFields();
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest || !e.target.closest('.slab-select-wrap')) {
+        closeAllSlabSelects();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeAllSlabSelects();
+    });
+
+    window.toggleSlabSelect = toggleSlabSelect;
+    window.selectAutoLockOption = selectAutoLockOption;
+    window.selectCategoryOption = selectCategoryOption;
+    window.closeAllSlabSelects = closeAllSlabSelects;
 
     function populateCategoryDropdown(selectedId = null) {
       const select = document.getElementById('itemCategory');
@@ -9359,19 +9949,16 @@
       } else if (vaultSegments.length > 0) {
         select.value = vaultSegments[0].id;
       }
+      renderCategorySlabDropdown();
     }
 
     // --- Render All ---
     function renderAll() {
       const navCountEl = document.getElementById('navVaultCount'); if (navCountEl) navCountEl.textContent = vaultItems.length;
-      document.getElementById('topFavCount').textContent = vaultItems.filter(i => i.favorite).length;
+      updateTopFavCount();
       renderSegmentSlider();
       populateCategoryDropdown();
-      if (isFavoritesMode) {
-        renderFavoritesPage();
-      } else {
-        renderSegmentPages();
-      }
+      renderSegmentPages();
       updateFilterContextUI();
       renderAudit();
     }
@@ -9379,11 +9966,8 @@
     function toggleReveal(id) {
       if (revealedIds.has(id)) revealedIds.delete(id);
       else revealedIds.add(id);
-      if (isFavoritesMode) renderFavoritesPage();
-      else {
-        renderSegmentPages();
-        goToSegment(currentSegmentIndex, false);
-      }
+      renderSegmentPages();
+      goToSegment(currentSegmentIndex, false);
     }
 
     function copyItemField(id, field) {
@@ -9410,7 +9994,7 @@
       item.updatedAt = Date.now();
       await encryptAndSaveVault();
       renderAll();
-      if (!isFavoritesMode) goToSegment(currentSegmentIndex, false);
+      goToSegment(currentSegmentIndex, false);
     }
 
     async function deleteItem(id) {
@@ -9421,7 +10005,7 @@
       revealedIds.delete(id);
       await encryptAndSaveVault();
       renderAll();
-      if (!isFavoritesMode) goToSegment(currentSegmentIndex, false);
+      goToSegment(currentSegmentIndex, false);
       showToast('Item deleted');
     }
 
@@ -9493,8 +10077,6 @@
     function pickQuickIdentityNetwork(net) {
       if (!CARD_NETWORKS.includes(net)) return;
       quickIdentityNetwork = net;
-      const sel = document.getElementById('quickNetworkSelect');
-      if (sel && sel.value !== net) sel.value = net;
       renderQuickNetworkChoices();
     }
 
@@ -9572,7 +10154,7 @@
       await encryptAndSaveVault();
       closeQuickBankNetworkModal();
       renderAll();
-      if (!isFavoritesMode) goToSegment(currentSegmentIndex, false);
+      goToSegment(currentSegmentIndex, false);
       showToast('Card bank logo & network updated');
     }
 
@@ -9613,7 +10195,7 @@
       item.updatedAt = Date.now();
       await encryptAndSaveVault();
       renderAll();
-      if (!isFavoritesMode) goToSegment(currentSegmentIndex, false);
+      goToSegment(currentSegmentIndex, false);
       showToast(`Fee set to ${formatCardFeeLabel(item)}`);
     }
 
@@ -9625,6 +10207,7 @@
       document.getElementById('annualChargeFieldWrap').style.display = isAnnual ? 'block' : 'none';
       const waiverWrap = document.getElementById('feeWaiverFieldWrap');
       if (waiverWrap) waiverWrap.style.display = isAnnual ? 'grid' : 'none';
+      if (isAnnual) syncModalGstTotalPreview();
     }
 
     function syncModalSpendCriteriaVisibility() {
@@ -9728,8 +10311,10 @@
           document.getElementById('cardHolderInput').value = item.cardHolder || '';
           document.getElementById('cardBillingDayInput').value = item.cardBillingDay || '';
           document.getElementById('cardDueDayInput').value = item.cardDueDay || '';
-          selectCardFeeType(item.cardFeeType === 'Annual' ? 'Annual' : 'Free');
           document.getElementById('cardAnnualChargeInput').value = stripRupeeAmount(item.cardAnnualCharge || '');
+          const gstModalInp = document.getElementById('cardGstPercentInput');
+          if (gstModalInp) gstModalInp.value = String(getCardGstPercent(item));
+          selectCardFeeType(item.cardFeeType === 'Annual' ? 'Annual' : 'Free');
           const waiverInp = document.getElementById('cardFeeWaiverInput');
           if (waiverInp) waiverInp.value = item.cardFeeWaiver || '';
           const chargedOnInp = document.getElementById('cardFeeChargedOnInput');
@@ -9762,8 +10347,10 @@
         selectCardBankLogo('');
         const bSearchNew = document.getElementById('bankLogoSearchInput');
         if (bSearchNew) bSearchNew.value = '';
-        selectCardFeeType('Free');
         document.getElementById('cardAnnualChargeInput').value = '';
+        const gstNewInp = document.getElementById('cardGstPercentInput');
+        if (gstNewInp) gstNewInp.value = '18';
+        selectCardFeeType('Free');
         const waiverInpNew = document.getElementById('cardFeeWaiverInput');
         if (waiverInpNew) waiverInpNew.value = '';
         const chargedOnInpNew = document.getElementById('cardFeeChargedOnInput');
@@ -9807,6 +10394,7 @@
     }
 
     function closeItemModal() {
+      closeAllSlabSelects();
       document.getElementById('itemModalBackdrop').classList.add('hidden');
     }
 
@@ -9884,6 +10472,12 @@
             const cleanAmt = stripRupeeAmount(document.getElementById('cardAnnualChargeInput').value);
             return isAnn && cleanAmt ? `₹${cleanAmt}` : '';
           })(),
+          cardGstPercent: (() => {
+            const isAnn = document.getElementById('cardFeeTypeInput').value === 'Annual';
+            if (!isAnn) return '';
+            const rawGst = (document.getElementById('cardGstPercentInput')?.value || '').replace(/[^\d.]/g, '').trim();
+            return rawGst === '' ? '18' : rawGst;
+          })(),
           cardFeeWaiverLabel: (existing && existing.cardFeeWaiverLabel) || undefined,
           cardFeeWaiver: (() => {
             const isAnn = document.getElementById('cardFeeTypeInput').value === 'Annual';
@@ -9948,7 +10542,7 @@
       await encryptAndSaveVault();
       closeItemModal();
       renderAll();
-      if (!isFavoritesMode) goToSegment(currentSegmentIndex, false);
+      goToSegment(currentSegmentIndex, false);
     });
 
     // --- Standalone Generator ---
